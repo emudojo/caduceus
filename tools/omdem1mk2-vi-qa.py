@@ -39,6 +39,10 @@ CASES = {
         'sub_dial:+1', 'shot:sub-dial-tab.png',
     ]),
     'new-ui-pages': ('new-ui', walk(['menu'], 'main_dial:+1', 'page', 41)),
+    'new-ui-language': ('new-ui', [
+        'menu', *(['right'] * 6), *(['down'] * 7), 'shot:language-row.png',
+        'ok', 'shot:language-picker.png',
+    ]),
     'new-ui-aspect-scp': ('new-ui', [
         'menu', 'shot:menu.png', 'down', 'down', 'down', 'ok', 'shot:aspect.png',
         'sub_dial:+1', 'shot:aspect-next.png', 'menu', 'menu', 'ok', 'shot:scp.png',

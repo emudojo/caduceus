@@ -13,6 +13,7 @@ OSD_BASE = 0x42060020
 STRINGS = 0xA3C7F540
 FONT = 0xA3BB7540
 IMAGES = 0xA3691000  # load address of OSD record 69, the image blob stored plain
+SYMBOLS = 0xA2C91000  # load address of OSD record 0
 # The language picker and its menu row draw each language name as a picture, not a
 # string. The picker's 34-entry table (0xA36197C4 in OM-Emu RAM, entry 27) points the
 # Bulgarian slot at this descriptor: type, width, height, depth, size, stream pointer.
@@ -50,10 +51,12 @@ def strings(bank):
         yield bank[start:end].decode('utf-16le')
 
 
-def translated_bank(english, bulgarian):
+def translated_bank(english, bulgarian, extra_labels=()):
     catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
     for label, translation in catalog.items():
-        if Counter(ICON.findall(label)) != Counter(ICON.findall(translation)):
+        # A0CC includes the English word Mode. A0A8 draws the AF target icon alone.
+        icons = ICON.findall(label.replace('@A0CC@', '@A0A8@') if label == '@A0CC@Settings' else label)
+        if Counter(icons) != Counter(ICON.findall(translation)):
             raise ValueError(f'OSD icon tokens changed for {label!r}')
     source = list(strings(english))
     target = list(strings(bulgarian))
@@ -67,8 +70,10 @@ def translated_bank(english, bulgarian):
     for sid, value in enumerate(source):
         if 8 <= sid < 42:
             continue
-        # Apply the same translation to a label with a leading/trailing icon.
-        prefix, label, suffix = re.fullmatch(r'((?:@A[0-9A-F]{3}@)*)(.*?)((?:@A[0-9A-F]{3}@)*)', value, re.S).groups()
+        # A full label can specify its own spacing. Otherwise reuse the text translation with its icons.
+        prefix, label, suffix = '', value, ''
+        if label not in catalog:
+            prefix, label, suffix = re.fullmatch(r'((?:@A[0-9A-F]{3}@)*)(.*?)((?:@A[0-9A-F]{3}@)*)', value, re.S).groups()
         if label in catalog:
             result[sid] = prefix + catalog[label] + suffix
             used.add(label)
@@ -88,7 +93,7 @@ def translated_bank(english, bulgarian):
     out[8:limit] = pool.ljust(limit - 8, b'\0')
     if list(strings(out)) != result:
         raise ValueError('string table round trip failed')
-    chars = set(''.join(catalog.values()) + result[8])
+    chars = set(''.join(catalog.values()) + result[8] + ''.join(extra_labels))
     return out, sorted(c for c in chars if ord(c) > 127)
 
 
@@ -188,14 +193,64 @@ def name_picture(osd, typeface, text='Tiếng Việt'):
     return start, osd[start:at + len(descriptor)], new
 
 
-def vietnamese_edits(osd, typeface):
+def language_footer(osd, typeface, text, stream, extent, button_x, button_end, align_right):
+    """Replace the text in a picker footer while retaining its original button graphic."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    offset, symbols = record(osd, 0)
+    start = stream - SYMBOLS
+    end = start + extent
+    width, height = 200, 40
+    if symbols[end:end + 8] != struct.pack('<HHI', width, height, stream):
+        raise ValueError('unexpected Bulgarian picker footer descriptor')
+    old = symbols[start:end]
+    pixels, _, _, mode, _ = decode_rle(old, width, height)
+    if mode != 1 or set(pixels) != {0, 1, 2, 3}:
+        raise ValueError('unexpected Bulgarian picker footer format')
+
+    font = ImageFont.truetype(str(typeface), 29)
+    left, top, right, bottom = font.getbbox(text, anchor='ls')
+    text_width = right - left
+    x = button_x - 6 - text_width if align_right else 0
+    key_x = button_x if align_right else text_width + 6
+    if x < 0 or key_x + button_end - button_x > width or top + 30 < 0 or bottom + 30 > height:
+        raise ValueError(f'{text}: outside the language picker footer')
+    cell = Image.new('L', (width, height))
+    ImageDraw.Draw(cell).text((x - left, 30), text, font=font, fill=255, anchor='ls')
+    # Three levels keep the longer Vietnamese label within the original stream.
+    indices = Image.frombytes('L', (width, height), bytes(3 if p >= 180 else 2 if p >= 105 else 0
+                                                       for p in cell.tobytes()))
+    button = Image.frombytes('L', (width, height), pixels).crop((button_x, 0, button_end, height))
+    indices.paste(button, (key_x, 0))
+    pixels = indices.tobytes()
+
+    # Mode 1 packs a 2-bit index and a run of up to four pixels per nibble.
+    tokens = []
+    for y in range(height):
+        for index, run in groupby(pixels[y * width:(y + 1) * width]):
+            full, rest = divmod(sum(1 for _ in run), 4)
+            tokens.extend([(index << 2) | 3] * full)
+            if rest:
+                tokens.append((index << 2) | (rest - 1))
+    tokens.append(0)
+    new = old[:4] + bytes(lo | hi << 4 for lo, hi in zip(tokens[::2], tokens[1::2]))
+    if len(new) > extent or decode_rle(new, width, height)[0] != pixels:
+        raise ValueError(f'{text}: picker footer does not fit its original stream')
+    return offset + start, old, new.ljust(extent, b'\0')
+
+
+def vietnamese_edits(osd, typeface, extra_labels=()):
     string_offset, bg = record(osd, 1)
     font_offset, bg_font = record(osd, 35)
-    localized, chars = translated_bank(record(osd, 8)[1], bg)
+    localized, chars = translated_bank(record(osd, 8)[1], bg, extra_labels)
     font = vietnamese_font(record(osd, 42)[1], bg_font, chars, typeface)
     picture_offset, bg_name, name = name_picture(osd, typeface)
+    back = language_footer(osd, typeface, 'Quay lại', 0xA3629CE0, 1284, 88, 137, False)
+    set_label = language_footer(osd, typeface, 'Đặt', 0xA3634880, 1220, 160, 196, True)
     return [dict(kind='0x101', addr=f'off:{offset:x}', expect=old.hex(), new=new.hex(), why=why)
             for offset, old, new, why in (
                 (string_offset, bg, localized, 'Vietnamese UI labels with English fallback'),
                 (font_offset, bg_font, font, 'Vietnamese menu glyphs in the Bulgarian font slot'),
-                (picture_offset, bg_name, name, 'Vietnamese name in the language picker and its menu row'))]
+                (picture_offset, bg_name, name, 'Vietnamese name in the language picker and its menu row'),
+                (*back, 'Vietnamese Back label in the language picker'),
+                (*set_label, 'Vietnamese Set label in the language picker'))]
