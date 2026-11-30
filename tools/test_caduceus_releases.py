@@ -170,6 +170,24 @@ class ReleaseTests(unittest.TestCase):
                     cam.restore_path: sums['restore-stock.pkg.bin'],
                 })
 
+    def test_new_ui_installer_refuses_an_unpinned_db_release_before_reading_stock(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import omdem1mk2_newui_installer as installer
+
+        with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            db = Path(tmp, installer.DB_NAME)
+            db.write_bytes(b'not the db firmware release')
+            args = SimpleNamespace(db=str(db), stock=None, sd=None, accept_license=False)
+            with (
+                patch.object(caduceus, 'APP_ROOT', Path(tmp)),
+                patch.object(caduceus, 'obtain_stock') as obtain_stock,
+                self.assertRaisesRegex(Refuse, 'is not the published'),
+            ):
+                installer.cmd_install(args)
+            obtain_stock.assert_not_called()
+            self.assertFalse(Path(tmp, 'out').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

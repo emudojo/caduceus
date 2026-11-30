@@ -213,18 +213,12 @@ def vietnamese_title_edits(edits, main, camera):
     return [*(localized_db if edit is db else edit for edit in edits), title_edit]
 
 
-def prepare(db_release, stock, output, vietnamese_font=None, emulator_images=False, vietnamese_titles=True):
+def build_manifests(db_release, stock_bytes, vietnamese_font=None, vietnamese_titles=True, emulator_images=False):
+    """Return the manifests by name and the one to install, built from a local db firmware release."""
     c17, _, _, camera = caduceus.load_release(BASE_RELEASE, 'em1mk2')
-    if output.exists():
-        raise ValueError(f'{output} already exists; choose a new output directory')
-    target = read_db_target(db_release)
-    edits = new_ui_edits(target, camera)
-    stock = stock or caduceus.find_stock(camera)
-    if stock is None:
-        raise ValueError(f'{camera.stock_name} not found; pass --stock with the C17 stock file')
-    stock_bytes = stock.read_bytes()
     if caduceus.sha(stock_bytes) != camera.stock_sha:
         raise ValueError('stock firmware SHA-256 does not match C17 and db firmware')
+    edits = new_ui_edits(read_db_target(db_release), camera)
 
     db = {**c17, 'version': 'dbv0.4.7-em1ii-new-ui', 'edits': edits}
     combined = {**c17, 'version': 'v0.4c17-dbv0.4.7-new-ui', 'edits': [*c17['edits'], *edits]}
@@ -241,6 +235,19 @@ def prepare(db_release, stock, output, vietnamese_font=None, emulator_images=Fal
         manifests['c17-new-ui-vi.edits.json'] = candidate
         if emulator_images:
             manifests['stock-vi.edits.json'] = {**c17, 'version': 'stock-em1ii-3.7-vi', 'edits': localized}
+    return manifests, candidate, camera
+
+
+def prepare(db_release, stock, output, vietnamese_font=None, emulator_images=False, vietnamese_titles=True):
+    if output.exists():
+        raise ValueError(f'{output} already exists; choose a new output directory')
+    camera = caduceus.load_release(BASE_RELEASE, 'em1mk2')[3]
+    stock = stock or caduceus.find_stock(camera)
+    if stock is None:
+        raise ValueError(f'{camera.stock_name} not found; pass --stock with the C17 stock file')
+    stock_bytes = stock.read_bytes()
+    manifests, candidate, camera = build_manifests(db_release, stock_bytes, vietnamese_font, vietnamese_titles,
+                                                   emulator_images)
     # Reuse the package builder's stock-byte, overlap, checksum and round-trip checks.
     patched, _ = caduceus.apply_edits(candidate, stock_bytes, camera)
 
@@ -262,7 +269,8 @@ def prepare(db_release, stock, output, vietnamese_font=None, emulator_images=Fal
             if not published.exists():
                 output.rmdir()
             raise
-    print(f'{published}: {len(edits)} New UI edits, {len(combined["edits"])} combined edits')
+    db, combined = manifests['db-new-ui.edits.json'], manifests['c17-new-ui.edits.json']
+    print(f'{published}: {len(db["edits"])} New UI edits, {len(combined["edits"])} combined edits')
 
 
 def main():

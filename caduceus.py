@@ -534,6 +534,12 @@ def cmd_build(a):
         actual = sha(files[rel_name])
         if actual != expected:
             raise Refuse(f'{rel_name}: built hash {actual} != release {expected}. Nothing written.')
+    write_build(out, files, a.release, cam)
+    return 0
+
+
+def write_build(out: Path, files, release: str, cam: Camera):
+    """Write verified card files, SHA256SUMS, RELEASE and CAMERA into a new build directory."""
     # write into a temp dir next to the target, then move into place
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix='.caduceus-', dir=out.parent))
@@ -543,7 +549,7 @@ def cmd_build(a):
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(data)
         (tmp / 'SHA256SUMS').write_text(''.join(f'{sha(d)}  {r}\n' for r, d in sorted(files.items())))
-        (tmp / 'RELEASE').write_text(a.release + '\n')
+        (tmp / 'RELEASE').write_text(release + '\n')
         (tmp / 'CAMERA').write_text(cam.id + '\n')
         if out.exists():
             out.rmdir()
@@ -551,12 +557,11 @@ def cmd_build(a):
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
-    print(f'\nCaduceus [{cam.name}] {a.release} written to {out}:')
+    print(f'\nCaduceus [{cam.name}] {release} written to {out}:')
     for r in sorted(files):
         print(f'  {r}')
     print(f'  SHA256SUMS\nAll hashes match the release. Next: copy DCOLYMP/ and {cam.mod_dir}/ to your SD card;'
           ' keep restore/ on your computer.')
-    return 0
 
 
 def cmd_verify(a):
@@ -815,19 +820,31 @@ def cmd_easy(a):
            for name, digest in expected.items()):
         print(f'Using verified build at {out}')
     else:
-        stock = find_stock(cam)
-        if stock is None:
-            data = fetch_stock(cam, accept_license=getattr(a, 'accept_license', False))
-            actual = sha(data)
-            if actual != cam.stock_sha:
-                raise Refuse(f'Downloaded stock firmware SHA-256 is {actual}; expected {cam.stock_sha}.')
-            stock = APP_ROOT / 'cache' / cam.stock_sha / cam.stock_name
-            stock.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(dir=stock.parent) as temporary:
-                pending = Path(temporary) / stock.name
-                pending.write_bytes(data)
-                os.replace(pending, stock)
+        stock = obtain_stock(cam, getattr(a, 'accept_license', False))
         cmd_build(argparse.Namespace(out=out, release=rel, camera=cam.id, stock=stock))
+    offer_card_copy(out, cam, card)
+    return 0
+
+
+def obtain_stock(cam: Camera, accept_license: bool = False) -> Path:
+    """Return a local stock file for cam, downloading and caching OM's copy if none is found."""
+    stock = find_stock(cam)
+    if stock is None:
+        data = fetch_stock(cam, accept_license=accept_license)
+        actual = sha(data)
+        if actual != cam.stock_sha:
+            raise Refuse(f'Downloaded stock firmware SHA-256 is {actual}; expected {cam.stock_sha}.')
+        stock = APP_ROOT / 'cache' / cam.stock_sha / cam.stock_name
+        stock.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=stock.parent) as temporary:
+            pending = Path(temporary) / stock.name
+            pending.write_bytes(data)
+            os.replace(pending, stock)
+    return stock
+
+
+def offer_card_copy(out: Path, cam: Camera, card: Optional[Path]):
+    """Offer to copy a verified build to an SD card, or open the folder for a manual copy."""
     if card is None:
         print('\nLooking for a camera SD card ...')
         card = select_card()
@@ -842,7 +859,6 @@ def cmd_easy(a):
     else:
         print(f'\nCopy DCOLYMP and {cam.mod_dir} to the card, and keep restore/ on your computer.')
         open_folder(out)
-    return 0
 
 
 def main(argv=None):

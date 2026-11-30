@@ -19,6 +19,12 @@ Third-party:
   patches/grain_cpu is our own.
 - webapp/public/fonts/om3label.woff2: a renamed ASCII subset of DejaVu Sans Condensed (Bitstream Vera
   licence; DejaVu changes public domain), see webapp/public/fonts/FONT-LICENSE.txt.
+- tools/fonts/DejaVuSansCondensed.ttf: DejaVu Sans Condensed, unchanged (Bitstream Vera licence; DejaVu changes
+  public domain), see tools/fonts/DejaVu-LICENSE.txt. Used to draw the E-M1 II Vietnamese UI glyphs.
+- The optional E-M1 II New UI build applies the horizontal menu of db firmware v0.4.7 by azqeurio
+  (https://github.com/azqeurio/om-c-firmware). This repository and its installer contain no db firmware code:
+  tools/omdem1mk2_new_ui.py reads the New UI patch from the user's own copy of the published release, pinned by
+  SHA-256, and adjusts it for the E-M1 II 3.7 menu object.
 - 65:24 aspect fixes adapted from flickering-star's work (fork of oly_fw_analysis), with thanks.
   patches/aspect_fix (issue #23) uses that fork's site list and approach (branch ep7-aperture-ar, GPL-3.0);
   the stubs and data there are written for our ids 6/7, see docs/ASPECT.md section 1i.

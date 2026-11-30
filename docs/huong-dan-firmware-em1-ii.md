@@ -56,6 +56,7 @@ Nhãn: ✅ đã chạy trên máy · 🧪 kiểm trên giả lập · ⏳ chưa 
 | WB theo look | Look màu áp WB shift (A-B, G-M) của riêng nó thay cho fine-tune WB của bạn; CWB và các mode khác giữ nguyên. | ⛔ v0.4c26t: lặp khởi động, đừng nạp |
 | Vòng màu | Trang Wheel trong Color Creator vẽ look lên vòng màu 12 ô; nút xuống hoặc TRASH đổi trục S / H / L. Chỉ hiển thị. | ⛔ v0.4c27t: lặp khởi động, đừng nạp |
 | Sharpness tuyến tính | −2..+2 thành tắt / 25 / 50 / 75 / 100 %. Chỉ có trong bản thử riêng `v0.4c19t`, không có trong v0.4c17. | 🧪 bản thử |
+| New UI tiếng Việt (tuỳ chọn) | v0.4c17 cộng menu ngang 8 tab của [db firmware](https://github.com/azqeurio/om-c-firmware) v0.4.7, giao diện tiếng Việt. EXE riêng đọc bản vá từ gói db firmware ngay trên máy bạn. [Trang tải](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi) | 🧪 bản thử |
 | Chưa có | B&W thật (look đơn sắc chỉ giảm độ bão hoà), Blacks/Whites, grain, tắt sharpening, NR theo look. | ⏳ chưa port |
 
 Phía máy tính, repo có:
