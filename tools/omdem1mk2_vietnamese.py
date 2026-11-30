@@ -12,6 +12,11 @@ from osd_extract import decode_rle
 OSD_BASE = 0x42060020
 STRINGS = 0xA3C7F540
 FONT = 0xA3BB7540
+IMAGES = 0xA3691000  # load address of OSD record 69, the image blob stored plain
+# The language picker and its menu row draw each language name as a picture, not a
+# string. The picker's 34-entry table (0xA36197C4 in OM-Emu RAM, entry 27) points the
+# Bulgarian slot at this descriptor: type, width, height, depth, size, stream pointer.
+NAME_PICTURE = 0xA3AF6E3C
 CATALOG = Path(__file__).with_name('omdem1mk2-vi.json')
 ICON = re.compile(r'@A[0-9A-F]{3}@')
 
@@ -138,12 +143,59 @@ def vietnamese_font(english, bulgarian, chars, typeface):
     return out.ljust(len(bulgarian), b'\0')
 
 
+def name_picture(osd, typeface, text='Tiếng Việt'):
+    """Redraw the Bulgarian language-name picture in place; returns (offset, old, new)."""
+    from PIL import Image, ImageDraw, ImageFont
+    blob = record(osd, 69)[0]
+    at = blob + NAME_PICTURE - IMAGES
+    kind, width, height, depth, _, size, stream = struct.unpack_from('<HHHHIII', osd, at)
+    start = blob + stream - IMAGES
+    # Stock: a 134x32 mode-11 stream of exactly `size` bytes, two zero bytes, then this descriptor.
+    if (kind, width, height, depth, size) != (14, 134, 32, 8, 1390) or start + size + 2 != at:
+        raise ValueError('unexpected Bulgarian language-name picture')
+    if decode_rle(osd[start:start + size], width, height)[0].strip(b'\0') == b'':
+        raise ValueError('empty Bulgarian language-name picture')
+    # The menu glyphs' face. The stock names have 19-pixel capitals with the baseline under
+    # row 25 and 2-bit ink 22 (full), 23, 24 (faint); size 26 needs 1532 bytes, so 25 keeps
+    # the four ink levels within the 1390-byte slot.
+    font = ImageFont.truetype(str(typeface), 25)
+    left, top, right, bottom = font.getbbox(text, anchor='ls')
+    width = right - min(0, left) + 2
+    if not (0 <= top + 26 and bottom + 26 <= height and width <= 254):
+        raise ValueError(f'{text}: outside the language-name picture')
+    cell = Image.new('L', (width, height))
+    ImageDraw.Draw(cell).text((1 - min(0, left), 26), text, font=font, fill=255, anchor='ls')
+    pixels = bytes((0, 24, 23, 22)[(p * 3 + 127) // 255] for p in cell.tobytes())
+    # Mode 11: 12-bit tokens (8-bit index, 4-bit run - 1), five per 64-bit group.
+    tokens = []
+    for y in range(height):
+        for index, run in groupby(pixels[y * width:(y + 1) * width]):
+            count = sum(1 for _ in run)
+            while count:
+                step = min(count, 16)
+                tokens.append((index << 4) | (step - 1))
+                count -= step
+    out = bytearray(struct.pack('<I', (height - 1) | ((width - 1) << 12) | (11 << 24)))
+    for g in range(0, len(tokens), 5):
+        out += sum(t << (12 * i) for i, t in enumerate(tokens[g:g + 5])).to_bytes(8, 'little')
+    new_size = len(out)
+    if new_size > size:
+        raise ValueError(f'{text}: {new_size}-byte picture exceeds the {size}-byte slot')
+    if decode_rle(bytes(out), width, height)[0] != pixels:
+        raise ValueError(f'{text}: picture round trip failed')
+    descriptor = struct.pack('<HHHHIII', kind, width, height, depth, 0, new_size, stream)
+    new = bytes(out).ljust(size + 2, b'\0') + descriptor
+    return start, osd[start:at + len(descriptor)], new
+
+
 def vietnamese_edits(osd, typeface):
     string_offset, bg = record(osd, 1)
     font_offset, bg_font = record(osd, 35)
     localized, chars = translated_bank(record(osd, 8)[1], bg)
     font = vietnamese_font(record(osd, 42)[1], bg_font, chars, typeface)
+    picture_offset, bg_name, name = name_picture(osd, typeface)
     return [dict(kind='0x101', addr=f'off:{offset:x}', expect=old.hex(), new=new.hex(), why=why)
             for offset, old, new, why in (
                 (string_offset, bg, localized, 'Vietnamese UI labels with English fallback'),
-                (font_offset, bg_font, font, 'Vietnamese menu glyphs in the Bulgarian font slot'))]
+                (font_offset, bg_font, font, 'Vietnamese menu glyphs in the Bulgarian font slot'),
+                (picture_offset, bg_name, name, 'Vietnamese name in the language picker and its menu row'))]

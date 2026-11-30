@@ -19,6 +19,9 @@ DB_SHA256 = '1513b2f2dad3b0911d509386a18af5dc09690ec0b6052a7d8da4b32b6f920adb'
 DB_MANIFEST = b'assets\\em1iii-new-ui-patches.json'
 DB_TARGET = 'em1ii-3.7'
 BASE_RELEASE = 'v0.4c17'
+MENU_VTABLE_COMPARES = (0x60BCBAF6, 0x60BCBB2D, 0x60BCBBAC)
+DB_MENU_COMPARE = bytes.fromhex('fcc8680d2261')
+E125_MENU_COMPARE = bytes.fromhex('fcc8640d2261')
 ARCHIVE_COOKIE = struct.Struct('!8sIIII64s')
 ARCHIVE_ENTRY = struct.Struct('!iIIIBc')
 
@@ -54,15 +57,29 @@ def new_ui_edits(target, camera):
 
     edits = []
     written = 0
+    remaining_compares = set(MENU_VTABLE_COMPARES)
     for patch in target['patches']:
         if patch['block'] != 0 or target['expanded_modules']:
             raise ValueError('expected edits against the unexpanded main firmware component')
         old = base64.b64decode(patch['old'], validate=True)
-        new = base64.b64decode(patch['new'], validate=True)
+        new = bytearray(base64.b64decode(patch['new'], validate=True))
         address = camera.main_base + patch['offset']
+        # The E125 constructor stores 0x61220d64 as the menu object's vtable pointer.
+        # A match selects the menu ID at +0x50 for arrows and dials.
+        for compare in MENU_VTABLE_COMPARES:
+            offset = compare - address
+            if not 0 <= offset < len(new):
+                continue
+            end = offset + len(DB_MENU_COMPARE)
+            if compare not in remaining_compares or new[offset:end] != DB_MENU_COMPARE:
+                raise ValueError(f'unexpected New UI menu vtable comparison at {compare:#x}')
+            new[offset:end] = E125_MENU_COMPARE
+            remaining_compares.remove(compare)
         edits.append(dict(kind='0x100', addr=hex(address), expect=old.hex(), new=new.hex(),
                           why='db firmware v0.4.7 New UI for E-M1 II'))
         written += len(new)
+    if remaining_compares:
+        raise ValueError('db firmware manifest is missing a New UI menu vtable comparison')
     if len(edits) != target['patch_count'] or written != target['changed_bytes']:
         raise ValueError('db firmware New UI edit counts do not match the manifest')
     return edits

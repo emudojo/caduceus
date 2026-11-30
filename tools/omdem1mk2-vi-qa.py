@@ -33,24 +33,33 @@ CASES = {
         'menu', *(['down'] * 5), 'right', 'down', 'down', 'shot:language-row.png',
         'ok', 'shot:language-picker.png',
     ]),
-    'new-ui-tabs': ('new-ui', walk(['menu'], 'down', 'tab-attempt', 8)),
+    'new-ui-tabs': ('new-ui', [
+        *walk(['menu'], 'right', 'forward', 8), 'right', 'shot:forward-wrap.png',
+        *walk(['left'], 'left', 'backward', 8), 'left', 'shot:backward-wrap.png',
+        'sub_dial:+1', 'shot:sub-dial-tab.png',
+    ]),
+    'new-ui-pages': ('new-ui', walk(['menu'], 'main_dial:+1', 'page', 41)),
     'new-ui-aspect-scp': ('new-ui', [
-        'menu', 'shot:menu.png', 'right', 'down', 'down', 'ok', 'shot:aspect.png',
+        'menu', 'shot:menu.png', 'down', 'down', 'down', 'ok', 'shot:aspect.png',
         'sub_dial:+1', 'shot:aspect-next.png', 'menu', 'menu', 'ok', 'shot:scp.png',
         'left', 'shot:scp-picture-mode.png',
     ]),
+    'new-ui-format': ('new-ui', [
+        'menu', *(['right'] * 6), 'down', 'ok', 'shot:format-dialog.png',
+        'down', 'shot:format-warning.png', 'menu',
+    ]),
     'new-ui-warning': ('new-ui', [
-        'menu', 'right', 'ok', 'shot:reset-options.png', 'ok', 'shot:reset-scope.png',
-        'ok', 'shot:reset-confirm-attempt.png', 'card:out', 's2', 'shot:no-card.png',
+        'menu', 'down', 'ok', 'shot:reset-options.png', 'ok', 'shot:reset-scope.png',
+        'ok', 'shot:reset-return.png', 'card:out', 's2', 'shot:no-card.png',
     ]),
 }
 
 
-def capture(session, out, case, language, image):
+def capture(session, out, device, case, language, image):
     _, steps = CASES[case]
     target = out / case / language
     target.mkdir(parents=True)
-    args = ['node', str(session), '--model', 'E125', '--lang', 'bg' if language == 'vi' else 'en',
+    args = ['node', str(session), '--model', 'E125', '--lang', 'bg' if language == 'vi' else 'en', '--device', device,
             '--osd-errors', 'report', '--out', str(target)]
     if image is not None:
         args += ['--main', str(image)]
@@ -62,8 +71,18 @@ def capture(session, out, case, language, image):
     summary = next((row for row in rows if row.get('summary')), {})
     shots = {row['token'][5:]: row['frame'] for row in rows
              if row.get('token', '').startswith('shot:') and row.get('ok')}
-    print(f'{case}/{language}: {len(shots)} captures, exit {result.returncode}', flush=True)
-    return (result.returncode == 0 and summary.get('ok', False) and not summary.get('errors'), shots)
+    ok = (result.returncode == 0 and summary.get('ok') and not summary.get('errors')
+          and not summary.get('pokes') and len(shots) == sum(step.startswith('shot:') for step in steps))
+    if case == 'new-ui-tabs':
+        for direction in ('forward', 'backward'):
+            frames = {shots.get(f'{direction}-{i:02}.png') for i in range(1, 9)}
+            ok = ok and None not in frames and len(frames) == 8
+    if case == 'new-ui-pages':
+        frames = {shots.get(f'page-{i:02}.png') for i in range(1, 41)}
+        ok = ok and None not in frames and len(frames) == 40
+    print(f'{case}/{language}: {len(shots)} captures, {"pass" if ok else "fail"} (session exit {result.returncode})',
+          flush=True)
+    return ok, shots
 
 
 def main():
@@ -71,6 +90,7 @@ def main():
     parser.add_argument('--emulator', required=True, type=Path, help='OM-Emu checkout')
     parser.add_argument('--images', required=True, type=Path, help='manifests/ from --emulator-images')
     parser.add_argument('--out', required=True, type=Path, help='new directory for comparisons and session logs')
+    parser.add_argument('--device', choices=('tft', 'evf'), default='tft', help='display to capture')
     parser.add_argument('--case', action='append', choices=CASES, help='repeat to select cases; defaults to all')
     args = parser.parse_args()
     session = args.emulator.resolve() / 'emu/bin/session.mjs'
@@ -87,7 +107,7 @@ def main():
             parser.error(f'file not found: {path}')
     out.mkdir(parents=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        sessions = {key: pool.submit(capture, session, out, *key, image) for key, image in jobs.items()}
+        sessions = {key: pool.submit(capture, session, out, args.device, *key, image) for key, image in jobs.items()}
         sessions = {key: future.result() for key, future in sessions.items()}
 
     with (out / 'captures.csv').open('w', encoding='utf-8-sig', newline='') as file:
