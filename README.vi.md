@@ -4,7 +4,16 @@
 
 ## Cài nhanh
 
-**Bản cần thử: v0.4c17.** Chỉ cho **E-M1 Mark II đang ở firmware 3.7**, Windows 64 bit.
+**Chọn bản nào?** Cả hai chỉ dành cho **E-M1 Mark II đang ở firmware 3.7**, Windows 64 bit, và chưa chạy trên máy thật.
+
+| Bản | Menu | Tệp tải | Dành cho |
+|---|---|---|---|
+| **v0.4c17** (bản chính) | Menu gốc của máy | [`caduceus-build.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-v0.4c17/caduceus-build.exe) | Mọi người. Làm theo các bước ngay bên dưới. |
+| **v0.4c17 + New UI** (tuỳ chọn) | Menu ngang 8 tab của db firmware, tiếng Việt | [`caduceus-em1ii-newui.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-newui-v0.4c17-vi/caduceus-em1ii-newui.exe) | Ai thích menu mới. Xem [Bản tuỳ chọn: New UI](#bản-tuỳ-chọn-new-ui-tiếng-việt). |
+
+Tính năng chụp (look, XPan, 21:9, video 9 giờ, focus stacking) giống nhau. Chỉ nạp **một** trong hai bản.
+
+### Bản chính: v0.4c17
 
 > [!CAUTION]
 > Đừng nạp v0.4c24 trở đi: làm máy **lặp khởi động**. Bản này chưa chạy trên máy thật, có thể làm máy treo.
@@ -22,6 +31,21 @@
 bước 4. Máy về firmware gốc 3.7.
 
 Hướng dẫn đầy đủ (sao lưu, xử lý lỗi): [huong-dan-firmware-em1-ii.md](docs/huong-dan-firmware-em1-ii.md)
+
+### Bản tuỳ chọn: New UI tiếng Việt
+
+v0.4c17 cộng menu ngang 8 tab, 40 trang của [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7)
+(tác giả azqeurio), giao diện tiếng Việt. Menu đã được kiểm trên giả lập, chưa nạp trên máy thật.
+[Trang tải và ghi chú](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi)
+
+Các bước giống bản chính, chỉ khác bước 2 và 3:
+
+- Tải `caduceus-em1ii-newui.exe` thay cho `caduceus-build.exe`.
+- EXE này cần tệp `db.firmware.0.4.7.exe` của db firmware. Có sẵn thì đặt cạnh EXE. Chưa có thì chương trình hỏi rồi
+  tự tải (khoảng 264 MB). Repo này không chứa mã của db firmware: EXE đọc bản vá từ tệp đó ngay trên máy bạn.
+- Sau khi nạp, chọn **Tiếng Việt** trong menu ngôn ngữ của máy.
+
+Muốn quay lại menu gốc: nạp `restore/E1259999.BIN` để về firmware gốc 3.7, rồi nạp bản chính v0.4c17.
 
 **Caduceus cho E-M1 II** là bản port của [Caduceus](https://github.com/cakelesscoder/caduceus-ep7) (bộ patch firmware
 mã nguồn mở cho Olympus PEN E-P7) sang **Olympus OM-D E-M1 Mark II firmware 3.7** (build 3700, model 0x1250). Nó đưa

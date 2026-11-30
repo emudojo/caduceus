@@ -4,7 +4,16 @@
 
 ## Quick start
 
-**Build to test: v0.4c17.** Only for an **E-M1 Mark II on firmware 3.7**, 64-bit Windows.
+**Which build?** Both are only for an **E-M1 Mark II on firmware 3.7**, 64-bit Windows, and neither has run on a camera yet.
+
+| Build | Menu | Download | For |
+|---|---|---|---|
+| **v0.4c17** (main) | The camera's own menu | [`caduceus-build.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-v0.4c17/caduceus-build.exe) | Everyone. Follow the steps right below. |
+| **v0.4c17 + New UI** (optional) | db firmware's 8-tab horizontal menu, in Vietnamese | [`caduceus-em1ii-newui.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-newui-v0.4c17-vi/caduceus-em1ii-newui.exe) | Anyone who wants the new menu. See [Optional build: New UI](#optional-build-new-ui-in-vietnamese). |
+
+The shooting features (looks, XPan, 21:9, 9-hour video, focus stacking) are the same. Flash **only one** of them.
+
+### Main build: v0.4c17
 
 > [!CAUTION]
 > Do not flash v0.4c24 or later: they **boot-loop**. This build has not run on a camera yet and may hang it.
@@ -22,6 +31,22 @@
 The camera returns to stock 3.7.
 
 Full guide (Vietnamese): [huong-dan-firmware-em1-ii.md](docs/huong-dan-firmware-em1-ii.md)
+
+### Optional build: New UI in Vietnamese
+
+v0.4c17 plus the 8-tab, 40-page horizontal menu of [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7)
+(by azqeurio), with a Vietnamese UI. The menu has been checked in the emulator, not yet flashed on a camera.
+[Download and notes](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi)
+
+The steps are the same as the main build, except steps 2 and 3:
+
+- Download `caduceus-em1ii-newui.exe` instead of `caduceus-build.exe`.
+- It needs db firmware's `db.firmware.0.4.7.exe`. Put it next to the EXE if you have it; otherwise the program asks,
+  then downloads it (about 264 MB). This repository holds no db firmware code: the EXE reads the patch from that file
+  on your computer.
+- After flashing, pick **Tiếng Việt** in the camera's language menu.
+
+To go back to the stock menu, flash `restore/E1259999.BIN` to return to stock 3.7, then flash the main v0.4c17 build.
 
 **Caduceus for E-M1 II** is a port of [Caduceus](https://github.com/cakelesscoder/caduceus-ep7) (open-source
 firmware patches for the Olympus PEN E-P7) to the **Olympus OM-D E-M1 Mark II on firmware 3.7** (build 3700,
