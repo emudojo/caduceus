@@ -26,7 +26,6 @@ PACKAGE_SHA256 = '29fe1c1cad1ba4f7ca600264abb36dbec47de7bd27d43bab144c92d935bd37
 DB_NAME = 'db.firmware.0.4.7.exe'
 DB_URL = f'https://github.com/azqeurio/om-c-firmware/releases/download/dbv0.4.7/{DB_NAME}'
 DB_PAGE = 'https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7'
-FONT = caduceus.DATA_ROOT / ('fonts' if caduceus.FROZEN else 'tools/fonts') / 'DejaVuSansCondensed.ttf'
 
 
 def matches_db(path: Path) -> bool:
@@ -86,7 +85,7 @@ def cmd_install(a):
         stock = Path(a.stock) if a.stock else caduceus.obtain_stock(cam, a.accept_license)
         stock_bytes = stock.read_bytes()
         print(f'Reading the New UI from {db} ...')
-        _, candidate, cam = build_manifests(db, stock_bytes, FONT)
+        _, candidate, cam = build_manifests(db, stock_bytes, vietnamese=True)
         print(f'Applying {len(candidate["edits"])} edits to stock {cam.version} ...')
         patched, restore = caduceus.apply_edits(candidate, stock_bytes, camera=cam)
         files = {cam.update_path: patched, cam.restore_path: restore, **card}

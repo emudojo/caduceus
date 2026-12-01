@@ -14,6 +14,7 @@ from pathlib import Path
 if not getattr(sys, 'frozen', False):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import caduceus
+from omdem1mk2_menu_help import menu_help_edits
 
 DB_SHA256 = '1513b2f2dad3b0911d509386a18af5dc09690ec0b6052a7d8da4b32b6f920adb'
 DB_MANIFEST = b'assets\\em1iii-new-ui-patches.json'
@@ -213,22 +214,24 @@ def vietnamese_title_edits(edits, main, camera):
     return [*(localized_db if edit is db else edit for edit in edits), title_edit]
 
 
-def build_manifests(db_release, stock_bytes, vietnamese_font=None, vietnamese_titles=True, emulator_images=False):
+def build_manifests(db_release, stock_bytes, vietnamese=False, vietnamese_titles=True, emulator_images=False):
     """Return the manifests by name and the one to install, built from a local db firmware release."""
     c17, _, _, camera = caduceus.load_release(BASE_RELEASE, 'em1mk2')
     if caduceus.sha(stock_bytes) != camera.stock_sha:
         raise ValueError('stock firmware SHA-256 does not match C17 and db firmware')
-    edits = new_ui_edits(read_db_target(db_release), camera)
+    db_edits = new_ui_edits(read_db_target(db_release), camera)
+    components = {caduceus.kind(head): data for _, head, data, _ in caduceus.parse(stock_bytes)}
+    # DB's pages mix items from every stock menu; without this INFO finds help only for the hosting page.
+    edits = [*db_edits, *menu_help_edits(components[0x100], camera)]
 
-    db = {**c17, 'version': 'dbv0.4.7-em1ii-new-ui', 'edits': edits}
+    db = {**c17, 'version': 'dbv0.4.7-em1ii-new-ui', 'edits': db_edits}
     combined = {**c17, 'version': 'v0.4c17-dbv0.4.7-new-ui', 'edits': [*c17['edits'], *edits]}
     manifests = {'db-new-ui.edits.json': db, 'c17-new-ui.edits.json': combined}
     candidate = combined
-    if vietnamese_font is not None:
+    if vietnamese:
         from omdem1mk2_vietnamese import vietnamese_edits
-        components = {caduceus.kind(head): data for _, head, data, _ in caduceus.parse(stock_bytes)}
         extra = VI_PAGE_TITLES.values() if vietnamese_titles else ()
-        localized = vietnamese_edits(components[0x101], vietnamese_font, extra)
+        localized = vietnamese_edits(components[0x101], extra)
         ui_edits = vietnamese_title_edits(edits, components[0x100], camera) if vietnamese_titles else edits
         candidate = {**combined, 'version': combined['version'] + '-vi',
                      'edits': [*c17['edits'], *ui_edits, *localized]}
@@ -238,7 +241,7 @@ def build_manifests(db_release, stock_bytes, vietnamese_font=None, vietnamese_ti
     return manifests, candidate, camera
 
 
-def prepare(db_release, stock, output, vietnamese_font=None, emulator_images=False, vietnamese_titles=True):
+def prepare(db_release, stock, output, vietnamese=False, emulator_images=False, vietnamese_titles=True):
     if output.exists():
         raise ValueError(f'{output} already exists; choose a new output directory')
     camera = caduceus.load_release(BASE_RELEASE, 'em1mk2')[3]
@@ -246,7 +249,7 @@ def prepare(db_release, stock, output, vietnamese_font=None, emulator_images=Fal
     if stock is None:
         raise ValueError(f'{camera.stock_name} not found; pass --stock with the C17 stock file')
     stock_bytes = stock.read_bytes()
-    manifests, candidate, camera = build_manifests(db_release, stock_bytes, vietnamese_font, vietnamese_titles,
+    manifests, candidate, camera = build_manifests(db_release, stock_bytes, vietnamese, vietnamese_titles,
                                                    emulator_images)
     # Reuse the package builder's stock-byte, overlap, checksum and round-trip checks.
     patched, _ = caduceus.apply_edits(candidate, stock_bytes, camera)
@@ -277,8 +280,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('db_release', type=Path, help='db.firmware.0.4.7.exe from the db firmware release')
     parser.add_argument('--stock', type=Path, help='path to the original E-M1 II firmware 3.7')
-    parser.add_argument('--vietnamese-font', type=Path, metavar='TTF',
-                        help='also prepare the Vietnamese test variant using DejaVuSansCondensed.ttf (requires Pillow)')
+    parser.add_argument('--vietnamese', action='store_true',
+                        help='also prepare the Vietnamese variant, drawn from the stock font glyphs (requires Pillow)')
     parser.add_argument('--no-vietnamese-titles', action='store_false', dest='vietnamese_titles',
                         help='keep DB New UI horizontal page titles in main untouched (OSD-only Vietnamese)')
     parser.add_argument('--emulator-images', action='store_true',
@@ -287,7 +290,7 @@ def main():
                         help='new directory for the emulator manifests')
     args = parser.parse_args()
     try:
-        prepare(args.db_release, args.stock, args.out, args.vietnamese_font, args.emulator_images,
+        prepare(args.db_release, args.stock, args.out, args.vietnamese, args.emulator_images,
                 args.vietnamese_titles)
     except (OSError, ValueError, caduceus.Refuse) as exc:
         parser.exit(1, f'{exc}\n')
