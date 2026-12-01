@@ -4,12 +4,12 @@
 
 ## Quick start
 
-**Which build?** Both target the **E-M1 Mark II on firmware 3.7**. The Windows installers require 64-bit Windows, and New UI can also be [built for Apple Silicon](#new-ui-on-macos-apple-silicon).
+**Which build?** Both target the **E-M1 Mark II on firmware 3.7**. The Windows installers require 64-bit Windows. The `newUiv2` test build also supports [Apple Silicon](#new-ui-on-macos-apple-silicon).
 
 | Build | Menu | Download | For |
 |---|---|---|---|
 | **v0.4c17** (main) | The camera's own menu | [`caduceus-build.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-v0.4c17/caduceus-build.exe) | Everyone. Follow the steps right below. |
-| **v0.4c17 + New UI** (optional) | db firmware's 8-tab horizontal menu, in Vietnamese | [`caduceus-em1ii-newui.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-newui-v0.4c17-vi/caduceus-em1ii-newui.exe) | Anyone who wants the new menu. See [Optional build: New UI](#optional-build-new-ui-in-vietnamese). |
+| **newUiv2** (test build) | db firmware's 8-tab horizontal menu, in Vietnamese | [Windows x64](#new-ui-on-windows-x64) · [macOS Apple Silicon](#new-ui-on-macos-apple-silicon) | Testers who want to try the new menu on C17. |
 
 The shooting features (looks, XPan, 21:9, 9-hour video, focus stacking) are the same. Flash **only one** of them.
 
@@ -36,34 +36,32 @@ Full guide (Vietnamese): [huong-dan-firmware-em1-ii.md](docs/huong-dan-firmware-
 
 ### Optional build: New UI in Vietnamese
 
-v0.4c17 plus the 8-tab, 40-page horizontal menu of [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7)
-(by azqeurio), with a Vietnamese UI. Only the menu changes: the Super Control Panel keeps the stock E-M1 II layout.
-[Download and notes](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi)
+`newUiv2` adds the Vietnamese 8-tab, 40-page horizontal menu from [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7) to C17.
+It restores the stock E-M1 II Super Control Panel layout, shows INFO help for menu items and uses the camera's font
+for Vietnamese letters. These fixes passed emulator tests, and the second camera test is pending.
 
-**Status (2026-12-01).** The first camera test found an empty INFO screen on most items, a confusing 4×6 Super
-Control Panel and uneven Vietnamese letters. The source now fixes all three. Every New UI item shows its stock INFO
-help, the Super Control Panel is the stock one, and Vietnamese letters are drawn from the camera's own font. These
-fixes are checked in the emulator only. The EXE on the release page is still the first build; it will be replaced
-after a second camera test.
+The `newUiv2` test installers have their own downloads and build folder, `out/em1mk2-newUiv2/`. The first Windows
+build is available from the [original New UI release](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi).
 
-The steps are the same as the main build, except steps 2 and 3:
+Both installers read the New UI patch from `db.firmware.0.4.7.exe` and build the camera package locally after verifying
+the inputs. Keep `out/em1mk2-newUiv2/restore/E1259999.BIN` on your computer to restore stock 3.7. After flashing, select
+**Tiếng Việt** on the camera. The [tester guide](docs/releases/em1mk2-newuiv2.md) gives the full install and restore steps.
 
-- Download `caduceus-em1ii-newui.exe` instead of `caduceus-build.exe`.
-- It needs db firmware's `db.firmware.0.4.7.exe`. Put it next to the EXE if you have it; otherwise the program asks,
-  then downloads it (about 264 MB). This repository holds no db firmware code: the EXE reads the patch from that file
-  on your computer.
-- After flashing, pick **Tiếng Việt** in the camera's language menu.
+#### New UI on Windows x64
 
-To go back to the stock menu, flash `restore/E1259999.BIN` to return to stock 3.7, then flash the main v0.4c17 build.
+Open a successful run of the [Windows workflow](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newuiv2-windows.yml)
+and download `caduceus-em1ii-newUiv2-windows-x64`. Check the ZIP against `SHA256SUMS`, then extract
+`caduceus-em1ii-newUiv2-windows-x64.zip` into its own folder and open `caduceus-em1ii-newUiv2.exe`. The ZIP includes
+`HUONG-DAN.md`. Accept the downloads and OM licence when prompted, then confirm the SD card before copying.
 
 #### New UI on macOS Apple Silicon
 
-On an M-series Mac, open a successful run of the [New UI macOS workflow](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newui-macos.yml)
-and download the `caduceus-em1ii-newui-macos-arm64` artifact. It contains `caduceus-em1ii-newui-macos-arm64.zip`
+On an M-series Mac, open a successful run of the [newUiv2 macOS workflow](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newui-macos.yml)
+and download the `caduceus-em1ii-newUiv2-macos-arm64` artifact. It contains `caduceus-em1ii-newUiv2-macos-arm64.zip`
 and its `SHA256SUMS`. The Mac build uses the camera package described above and is available for testing through Actions.
 
 1. In Terminal, run `shasum -a 256 -c SHA256SUMS` in the downloaded artifact folder. Extract the installer ZIP into a writable folder.
-2. Open `Install Caduceus New UI.command` in Finder. It opens Terminal and uses the bundled arm64 Python.
+2. Open `Install Caduceus newUiv2.command` in Finder. It opens Terminal and uses the bundled arm64 Python.
    If macOS blocks the launcher, follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445)
    after checking its checksum.
 3. Accept the downloads and OM licence when prompted. Insert your camera SD card and confirm the volume before copying.
@@ -76,7 +74,7 @@ The build script verifies the SHA-256 of the prebuilt arm64 Python and dependenc
 python3 tools/build-newui-macos.py
 ```
 
-On Windows, use `python` in place of `python3`. The ZIP and its checksum are written to `out/newui-macos/`.
+On Windows, use `python` in place of `python3`. The ZIP and its checksum are written to `out/newuiv2-macos/`.
 
 ### Install a look pack on C17
 

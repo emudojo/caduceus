@@ -20,7 +20,8 @@ if not getattr(sys, 'frozen', False):
 import caduceus
 from omdem1mk2_new_ui import BASE_RELEASE, DB_SHA256, build_manifests
 
-RELEASE = 'v0.4c17-newui-vi'
+RELEASE = 'newUiv2'
+INSTALLER_NAME = f'caduceus-em1ii-{RELEASE}'
 # DCOLYMP/E1259999.BIN as built from stock 3.7 and checked in OM-Emu (LCD and EVF tabs, pages, language picker,
 # INFO help on every New UI item, stock SCP layout and colours, Vietnamese glyphs drawn from the stock font).
 PACKAGE_SHA256 = '051750d2cb145929888dac7fd20905a2150d05cd5d024afbf2daddb7458c6236'
@@ -102,6 +103,7 @@ def cmd_install(a):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog=Path(sys.executable if caduceus.FROZEN else __file__).name,
                                      description=__doc__.splitlines()[0])
+    parser.add_argument('--version', action='version', version=RELEASE)
     parser.add_argument('--db', help=f'path to {DB_NAME} (default: next to this program, cache or Downloads)')
     parser.add_argument('--stock', help='path to the original E-M1 II firmware 3.7 (default: find or download it)')
     parser.add_argument('--sd', help='SD card root to copy to after confirmation, for example E: or /Volumes/CAMERA')

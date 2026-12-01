@@ -1,4 +1,4 @@
-name: Build New UI for macOS Apple Silicon
+name: Build newUiv2 for macOS Apple Silicon
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - 'LICENSE'
       - 'NOTICE'
       - 'caduceus.py'
+      - 'docs/releases/em1mk2-newuiv2.md'
       - 'releases/em1mk2/v0.4c17/**'
       - 'tools/build-newui-macos.py'
       - 'tools/install-newui-macos.command'
@@ -42,12 +43,12 @@ jobs:
 
       - name: Verify the archive and build the pinned camera package from its source
         run: |
-          artifact_dir=out/newui-macos
+          artifact_dir=out/newuiv2-macos
           (cd "$artifact_dir" && sha256sum --check SHA256SUMS)
           smoke_dir="$RUNNER_TEMP/newui-smoke"
-          python3 -m zipfile -e "$artifact_dir/caduceus-em1ii-newui-macos-arm64.zip" "$smoke_dir"
-          bundle="$smoke_dir/Caduceus E-M1 II New UI"
-          bash -n "$bundle/Install Caduceus New UI.command"
+          python3 -m zipfile -e "$artifact_dir/caduceus-em1ii-newUiv2-macos-arm64.zip" "$smoke_dir"
+          bundle="$smoke_dir/Caduceus E-M1 II newUiv2"
+          bash -n "$bundle/Install Caduceus newUiv2.command"
           python3 -m pip install --only-binary=:all: Pillow==13.0.0
 
           db_file="$smoke_dir/db.firmware.0.4.7.exe"
@@ -55,12 +56,12 @@ jobs:
           curl --fail --location --retry 3 --output "$db_file" "$db_url"
           CADUCEUS_CARD_DIRS='' python3 "$bundle/tools/omdem1mk2_newui_installer.py" \
             --db "$db_file" --accept-license </dev/null
-          python3 caduceus.py verify "$bundle/out/em1mk2-v0.4c17-newui-vi"
+          python3 caduceus.py verify "$bundle/out/em1mk2-newUiv2"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: caduceus-em1ii-newui-macos-arm64
+          name: caduceus-em1ii-newUiv2-macos-arm64
           path: |
-            out/newui-macos/caduceus-em1ii-newui-macos-arm64.zip
-            out/newui-macos/SHA256SUMS
+            out/newuiv2-macos/caduceus-em1ii-newUiv2-macos-arm64.zip
+            out/newuiv2-macos/SHA256SUMS
           if-no-files-found: error

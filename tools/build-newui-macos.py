@@ -10,11 +10,11 @@ from urllib.parse import unquote, urlsplit
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-from omdem1mk2_new_ui import BASE_RELEASE
+from omdem1mk2_newui_installer import BASE_RELEASE, INSTALLER_NAME, RELEASE
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = 'Caduceus E-M1 II New UI'
-ARCHIVE = 'caduceus-em1ii-newui-macos-arm64.zip'
+BUNDLE = f'Caduceus E-M1 II {RELEASE}'
+ARCHIVE = f'{INSTALLER_NAME}-macos-arm64.zip'
 ARM64_MACHO = bytes.fromhex('cffaedfe0c000001')
 
 PYTHON = (
@@ -92,7 +92,8 @@ def build(output):
         with ZipFile(staged, 'w', ZIP_DEFLATED) as archive:
             for source in sources:
                 archive.write(ROOT / source, f'{BUNDLE}/{source}')
-            launcher = ZipInfo(f'{BUNDLE}/Install Caduceus New UI.command')
+            archive.write(ROOT / 'docs/releases/em1mk2-newuiv2.md', f'{BUNDLE}/HUONG-DAN.md')
+            launcher = ZipInfo(f'{BUNDLE}/Install Caduceus {RELEASE}.command')
             launcher.create_system = 3
             launcher.external_attr = (stat.S_IFREG | 0o755) << 16
             script = (ROOT / 'tools/install-newui-macos.command').read_text(encoding='utf-8')
@@ -108,4 +109,4 @@ def build(output):
 
 
 if __name__ == '__main__':
-    build(ROOT / 'out' / 'newui-macos')
+    build(ROOT / 'out' / 'newuiv2-macos')

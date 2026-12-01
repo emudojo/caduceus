@@ -13,7 +13,7 @@ dependencies: [2, 3, 4, 5]
 1. Đóng gói vào `out/e125-tester-fixes/camera-test/` cùng cấu trúc gói cũ (`DCOLYMP/E1259999.BIN`, `EM1MOD/LOOKS.BIN`, `restore/E1259999.BIN`, `SHA256SUMS`).
 2. `python caduceus.py verify`, `python -m unittest tools/test_caduceus_releases.py`, kiểm `restore/` khớp byte stock E125 3.7.
 3. Chạy toàn bộ ca OM-Emu LCD và EVF trên gói đã đóng; ghi rõ phần đã giả lập và chưa giả lập.
-4. Chỉ cập nhật EXE New UI sau khi tester xác nhận gói thử.
+4. Cung cấp trình cài `newUiv2` với tên và đường dẫn riêng để tester thử. Phát hành chính thức sau khi tester xác nhận gói thử.
 
 ## Kết quả (2026-12-01)
 
@@ -29,7 +29,7 @@ Gói thử ở `out/e125-tester-fixes/camera-test/`. Gói gồm phase 02 (INFO),
 - `caduceus.write_build` giờ thay được thư mục build cũ của chính chương trình. Trước đây, người đã chạy EXE cũ khi chạy EXE mới sẽ gặp `WinError 145`. Thư mục không phải build Caduceus thì vẫn bị từ chối. Đã thêm test; `python -m unittest tools.test_caduceus_releases` đạt 15/15.
 - OM-Emu trên chính file đã đóng gói, cả LCD và EVF, tiếng Anh và tiếng Việt, 10 ca (`new-ui-tabs`, `-pages`, `-language`, `-aspect-scp`, `-info`, `-scp`, `-format`, `-warning`, `stock-scp`, `stock-info`): 40/40 phiên đạt, không lỗi OSD, không thiếu khung help. SCP New UI trùng từng điểm ảnh với SCP gốc ở 15/15 ảnh trên cả 4 tổ hợp. Log ở `out/e125-tester-fixes/qa-*.log`.
 - **Chưa giả lập được:** mở bộ chọn sâu WB / Chế độ màu / Color Creator từ SCP (OM-Emu dừng ở `0x60e5774e` cả trên firmware gốc), ghi và khôi phục firmware, lưu ngôn ngữ qua tắt bật (OM-Emu chưa hỗ trợ `--nvram` cho E125).
-- EXE New UI chưa dựng lại, theo bước 4. Máy này chưa có PyInstaller; spec cũ còn trỏ tới `tools/fonts` đã bị xóa ở phase 03.
+- Trình cài Windows và macOS của `newUiv2` dùng thư mục đầu ra `out/em1mk2-newUiv2/`. Xem [hướng dẫn tải và thử newUiv2](../../docs/releases/em1mk2-newuiv2.md).
 
 ## Checklist cho tester
 - [ ] Nhấn `INFO` trên 5 mục ở 3 tab: có chữ, đọc được.

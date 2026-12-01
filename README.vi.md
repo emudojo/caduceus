@@ -4,12 +4,12 @@
 
 ## Cài nhanh
 
-**Chọn bản nào?** Cả hai dành cho **E-M1 Mark II đang ở firmware 3.7**. Hai EXE chạy trên Windows 64 bit. New UI có thể [dựng cho Apple Silicon](#new-ui-trên-macos-apple-silicon).
+**Chọn bản nào?** Cả hai dành cho **E-M1 Mark II đang ở firmware 3.7**. Hai EXE chạy trên Windows 64 bit. Bản thử `newUiv2` có thêm bộ cài cho [Mac chip M](#new-ui-trên-macos-apple-silicon).
 
 | Bản | Menu | Tệp tải | Dành cho |
 |---|---|---|---|
 | **v0.4c17** (bản chính) | Menu gốc của máy | [`caduceus-build.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-v0.4c17/caduceus-build.exe) | Mọi người. Làm theo các bước ngay bên dưới. |
-| **v0.4c17 + New UI** (tuỳ chọn) | Menu ngang 8 tab của db firmware, tiếng Việt | [`caduceus-em1ii-newui.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-newui-v0.4c17-vi/caduceus-em1ii-newui.exe) | Ai thích menu mới. Xem [Bản tuỳ chọn: New UI](#bản-tuỳ-chọn-new-ui-tiếng-việt). |
+| **newUiv2** (bản thử) | Menu ngang 8 tab của db firmware, tiếng Việt | [Windows x64](#new-ui-trên-windows-x64) · [macOS Apple Silicon](#new-ui-trên-macos-apple-silicon) | Tester muốn thử menu mới trên C17. |
 
 Tính năng chụp (look, XPan, 21:9, video 9 giờ, focus stacking) giống nhau. Chỉ nạp **một** trong hai bản.
 
@@ -36,32 +36,32 @@ Hướng dẫn đầy đủ (sao lưu, xử lý lỗi): [huong-dan-firmware-em1-
 
 ### Bản tuỳ chọn: New UI tiếng Việt
 
-v0.4c17 cộng menu ngang 8 tab, 40 trang của [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7)
-(tác giả azqeurio), giao diện tiếng Việt. Chỉ menu thay đổi: SCP (Super Control Panel) giữ bố cục gốc của E-M1 II.
-[Trang tải và ghi chú](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi)
+`newUiv2` bổ sung menu ngang tiếng Việt 8 tab, 40 trang của [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7) vào C17.
+Bản này khôi phục bố cục SCP gốc của E-M1 II, hiện trợ giúp INFO cho các mục menu và dùng nét font của máy cho chữ có dấu.
+Các bản sửa đã kiểm trên giả lập và đang chờ thử lại trên thân máy.
 
-**Tình trạng (01/12/2026).** Lần thử máy đầu tiên gặp ba lỗi: nhấn INFO ra màn trống ở hầu hết các mục, SCP dạng
-lưới 4×6 rối, và chữ tiếng Việt không đều. Mã nguồn hiện đã sửa cả ba. Mọi mục New UI đều hiện hướng dẫn INFO của
-máy gốc, SCP là SCP gốc, và chữ có dấu được vẽ từ chính font của máy. Các bản sửa này mới kiểm trên giả lập. EXE trên
-trang tải vẫn là bản đầu tiên; sẽ thay sau lần thử máy thứ hai.
+Bộ cài thử `newUiv2` có tệp tải và thư mục dựng riêng `out/em1mk2-newUiv2/`. EXE đầu tiên có ở
+[release New UI ban đầu](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi).
 
-Các bước giống bản chính, chỉ khác bước 2 và 3:
+Hai bộ cài đọc bản vá từ `db.firmware.0.4.7.exe`, kiểm SHA-256 rồi dựng firmware trên máy tính. Giữ
+`out/em1mk2-newUiv2/restore/E1259999.BIN` để về firmware gốc 3.7. Sau khi nạp, chọn **Tiếng Việt** trong menu.
+Xem [hướng dẫn cài, thử và khôi phục newUiv2](docs/releases/em1mk2-newuiv2.md) để thực hiện đầy đủ các bước.
 
-- Tải `caduceus-em1ii-newui.exe` thay cho `caduceus-build.exe`.
-- EXE này cần tệp `db.firmware.0.4.7.exe` của db firmware. Có sẵn thì đặt cạnh EXE. Chưa có thì chương trình hỏi rồi
-  tự tải (khoảng 264 MB). Repo này không chứa mã của db firmware: EXE đọc bản vá từ tệp đó ngay trên máy bạn.
-- Sau khi nạp, chọn **Tiếng Việt** trong menu ngôn ngữ của máy.
+#### New UI trên Windows x64
 
-Muốn quay lại menu gốc: nạp `restore/E1259999.BIN` để về firmware gốc 3.7, rồi nạp bản chính v0.4c17.
+Mở lượt chạy thành công của [workflow Windows](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newuiv2-windows.yml)
+và tải artifact `caduceus-em1ii-newUiv2-windows-x64`. Đối chiếu SHA-256 của ZIP với `SHA256SUMS`, giải nén
+`caduceus-em1ii-newUiv2-windows-x64.zip` vào thư mục riêng rồi mở `caduceus-em1ii-newUiv2.exe`. Trong ZIP có
+`HUONG-DAN.md`. Đồng ý tải tệp và chấp nhận giấy phép OM khi được hỏi, sau đó xác nhận đúng thẻ SD trước khi chép.
 
 #### New UI trên macOS Apple Silicon
 
-Trên Mac dùng chip M, mở một lần chạy đã thành công của [workflow New UI macOS](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newui-macos.yml)
-và tải artifact `caduceus-em1ii-newui-macos-arm64`. Artifact chứa `caduceus-em1ii-newui-macos-arm64.zip` và
+Trên Mac dùng chip M, mở lượt chạy thành công của [workflow newUiv2 macOS](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newui-macos.yml)
+và tải artifact `caduceus-em1ii-newUiv2-macos-arm64`. Artifact chứa `caduceus-em1ii-newUiv2-macos-arm64.zip` và
 `SHA256SUMS`. Bản Mac dùng gói firmware mô tả ở trên và được cung cấp qua Actions để thử nghiệm.
 
 1. Mở Terminal tại thư mục artifact và chạy `shasum -a 256 -c SHA256SUMS`. Giải nén ZIP bộ cài vào thư mục có quyền ghi.
-2. Mở `Install Caduceus New UI.command` trong Finder. Trình cài chạy trong Terminal bằng Python arm64 đi kèm.
+2. Mở `Install Caduceus newUiv2.command` trong Finder. Trình cài chạy trong Terminal bằng Python arm64 đi kèm.
    Nếu macOS chặn trình cài, kiểm tra SHA-256 rồi làm theo [hướng dẫn Open Anyway của Apple](https://support.apple.com/vi-vn/102445).
 3. Đồng ý tải tệp và chấp nhận giấy phép OM khi chương trình hỏi. Cắm thẻ SD của máy ảnh và xác nhận đúng ổ trước khi chép.
    Giữ thư mục `out` cạnh trình cài để dùng tệp khôi phục firmware gốc. Các bước thao tác trên máy ảnh giống phần trên.
@@ -73,7 +73,7 @@ Script kiểm SHA-256 của Python arm64 và các thư viện dựng sẵn trư�
 python3 tools/build-newui-macos.py
 ```
 
-Trên Windows, dùng `python` thay cho `python3`. ZIP và tệp SHA-256 nằm trong `out/newui-macos/`.
+Trên Windows, dùng `python` thay cho `python3`. ZIP và tệp SHA-256 nằm trong `out/newuiv2-macos/`.
 
 ### Chép gói look lên thẻ C17
 

@@ -1,0 +1,70 @@
+name: Build newUiv2 for Windows x64
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/build-newuiv2-windows.yml'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'caduceus.py'
+      - 'docs/releases/em1mk2-newuiv2.md'
+      - 'releases/em1mk2/v0.4c17/**'
+      - 'tools/build-newuiv2-windows.py'
+      - 'tools/requirements-newuiv2-windows.txt'
+      - 'tools/omdem1mk2_newui_installer.py'
+      - 'tools/omdem1mk2_new_ui.py'
+      - 'tools/omdem1mk2_menu_help.py'
+      - 'tools/omdem1mk2_vietnamese.py'
+      - 'tools/omdem1mk2-vi.json'
+      - 'tools/osd_extract.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+
+      - name: Test the builder
+        run: python -m unittest tools.test_caduceus_releases
+
+      - name: Bundle the newUiv2 executable
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m pip install -r tools/requirements-newuiv2-windows.txt
+          python tools/build-newuiv2-windows.py
+
+      - name: Verify the packaged EXE builds the pinned camera package
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python caduceus.py verify out/newuiv2-windows
+          $smoke = Join-Path $env:RUNNER_TEMP 'newuiv2-smoke'
+          Expand-Archive -LiteralPath 'out/newuiv2-windows/caduceus-em1ii-newUiv2-windows-x64.zip' -DestinationPath $smoke
+          $installer = Join-Path $smoke 'caduceus-em1ii-newUiv2.exe'
+          $dbFile = Join-Path $smoke 'db.firmware.0.4.7.exe'
+          $dbUrl = python -c "import sys; sys.path.insert(0, 'tools'); from omdem1mk2_newui_installer import DB_URL; print(DB_URL)"
+          curl.exe --fail --location --retry 3 --output $dbFile $dbUrl
+          $env:CADUCEUS_CARD_DIRS = $smoke
+          $env:CADUCEUS_LAUNCHER = '1'
+          & $installer --db $dbFile --accept-license
+          python caduceus.py verify (Join-Path $smoke 'out/em1mk2-newUiv2')
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caduceus-em1ii-newUiv2-windows-x64
+          path: |
+            out/newuiv2-windows/caduceus-em1ii-newUiv2.exe
+            out/newuiv2-windows/caduceus-em1ii-newUiv2-windows-x64.zip
+            out/newuiv2-windows/SHA256SUMS
+          if-no-files-found: error
