@@ -2,7 +2,7 @@
 title: "Sửa các lỗi tester báo trên bản C17 + New UI tiếng Việt"
 status: pending
 created: 2026-12-01
-branch: feat/em1ii-c17-look-installer
+branch: truongvx/feat-newui-fix
 blocks: [261130-0021-em1ii-c17-new-ui]
 ---
 
@@ -17,7 +17,7 @@ Tester chạy EXE New UI trên E-M1 II và báo năm lỗi: màn INFO trống ch
 | [03](phase-03-font.md) | Glyph tiếng Việt cùng nét, cùng cỡ với font gốc | 01 | Xong 2026-12-01 (OM-Emu, chủ repo đã duyệt) |
 | [04](phase-04-scp.md) | Giữ menu ngang, SCP và trang chỉnh màu về bố cục gốc E-M1 II | 01 | Xong trên OM-Emu 2026-12-01: SCP trùng từng điểm ảnh với máy gốc, menu không đổi; bộ chọn sâu chờ thân máy |
 | [05](phase-05-menu-ux.md) | Sửa các điểm menu cụ thể tester chỉ ra | 01 | Chờ |
-| [06](phase-06-camera-package.md) | Gói thử mới, checklist thân máy | 02–05 | Gói `out/e125-tester-fixes/camera-test/` (`051750d2…`) đã kiểm trên OM-Emu 2026-12-01, chờ tester thử thân máy; EXE chưa dựng lại |
+| [06](phase-06-camera-package.md) | Gói thử mới, checklist thân máy | 02–05 | Bộ cài `newUiv2` Windows và macOS dùng firmware `051750d2…` đã kiểm trên OM-Emu. Đang chờ tester thử thân máy. |
 
 ## Chẩn đoán (đã tái hiện trong OM-Emu, phase 01)
 
