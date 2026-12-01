@@ -17,6 +17,11 @@ out/
 !releases/**/card/*/*.BIN
 !releases/v*/card/EP7MOD/*.BIN
 
+# Private E-M1 II look sources and build manifest
+/lut-sources/*
+!/lut-sources/README.md
+!/lut-sources/manifest.example.json
+
 # one-press builder output + cached OM download (never commit)
 cache/
 Caduceus-v*/

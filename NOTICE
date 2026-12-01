@@ -14,6 +14,8 @@ Third-party:
   (its film sims, androidfanman's own designs) and webapp/tests/om3.test.ts are from Caduceus for OM-3
   (androidfanman/caduceus-om3 @ 87b3e6f, Apache-2.0, Copyright 2026 androidfanman), unchanged, with a source line added
   to each .ts file.
+- webapp/src/om3convert.ts contains unchanged colour, LUT and Lightroom conversion excerpts from
+  androidfanman/caduceus-om3 webapp/src/convert.ts @ 2c563433 (Apache-2.0, Copyright 2026 androidfanman).
 - The colour-grain method (CPU grain on the developed photo through the bus window) follows Caduceus for OM-3
   (androidfanman/caduceus-om3, Apache-2.0), research/grain/model.py and firmware/src/xblock.s. The E-P7 code in
   patches/grain_cpu is our own.

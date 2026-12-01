@@ -55,6 +55,8 @@ npm test           # encoder + share-code tests
 npm run build      # static site in dist/ (serve it from any web server, at / or any sub-path)
 ```
 
+The E-M1 II C17 look-pack builder uses Node 22 and runs locally with a source manifest. [Source and build guide](../lut-sources/README.md)
+
 The built-in library carries a version stamp (a hash of its looks, `version` in `src/data/library.json`). When a
 returning visitor's saved pack was made with another library version, the app updates every library look the user
 did not modify to the latest values, tone included (`src/reset.ts` `migratePack`, tracked through the app-only

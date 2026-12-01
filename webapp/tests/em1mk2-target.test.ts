@@ -40,6 +40,16 @@ describe('E-M1 II export', () => {
     expect(back.looks.map((l) => l.name)).toEqual(p.looks.map((l) => l.name));
   });
 
+  it('uses the full shared card name field for E-M1 II', () => {
+    const p = pack([blankLook('colour', 'Classic Chrome!')]);
+    const bin = encodeEm1LooksBin(p);
+    expect(checkLooksBin(bin)).toEqual([]);
+    expect(decodeLooksBin(bin).looks[0].name).toBe('Classic Chrome!');
+    expect(() => encodeLooksBin(p)).toThrow(/At most 12/);
+    p.looks[0].name += '!';
+    expect(() => encodeEm1LooksBin(p)).toThrow(/At most 15/);
+  });
+
   it('has a camera profile', () => {
     expect(CAMERAS.em1mk2.short).toBe('E-M1 II');
   });

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E-M1 Mark II: emulate the LOOKS.BIN loader (patches/omdem1mk2/sd_loader) through real half-presses, on a release spec.
 
-    python3 tools/omdem1mk2_emu_sdload.py releases/em1mk2/<ver>/edits.json
+    python3 tools/omdem1mk2_emu_sdload.py releases/em1mk2/<ver>/edits.json [--looks path/to/LOOKS.BIN]
 
 Each event enters at the firmware's own hook site 0x602f7bf7 (HLS event loop 0x602f7b11, event at (52,sp)) and must come
 back at 0x602f7bff with d0 = the event and the Z flag of stock's `btst 0x02000000,d0` (the beq there), d2/d3/a2/a3 kept.
@@ -9,14 +9,14 @@ v0.4c15 moved the hook here; 0x6023d0db (v0.4c14 and older) never runs on a half
 The camera's file / heap calls (fopen 0x6062ce6a, fseek, ftell, fread, fclose, malloc 0x600231fe, free) are replaced by
 emulator-only stand-ins (tools/emu_fixtures/em1_fs_stubs.s, same call frames). P is pre-created (handle at 0x621e24ae).
 Scenarios (state = P+6: 0 not yet, 1 loaded, 0xFFFF CF; tries = P+82):
-  ready3  fopen succeeds from its 4th call (press 2, slot D:) -> press 1 retry (0), press 2 loaded (1), look count = the file's
+  ready3  fopen succeeds on its 4th call (press 2, slot D:) -> press 1 retry (0), press 2 loaded (1), published file matches input
   none    no file ever -> 0 for 7 presses, CF (0xFFFF) at the 8th, no more attempts after
-  badcrc  file opens but its CRC is wrong -> CF at once
+  badcrc  file opens with one bit flipped in the CRC field -> CF at once, no retry or published file
   events  other events (button / dial / 0x02000101 half-press release / ...) -> no attempt, flags as stock
   nosect  half-press before all sections are loaded (0xa2767afc & 0x1ff != 0x1ff) -> no attempt
 Not emulated: the real card driver (whether fopen on a not-ready card returns 0 quickly -- it does in stock use).
 """
-import json, struct, subprocess, sys, tempfile, zlib
+import argparse, struct, subprocess, sys, tempfile, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +36,9 @@ HANDLE = 0x20
 P = 0xa1b00000 + (HANDLE << 7)
 P_RAM = 0x621e2000
 TC = Path('/home/hertzel/ep7fw-toolchains/mn10300/bin')
+DEFAULT_LOOKS = ROOT / 'releases/em1mk2/v0.4c13/card/EM1MOD/LOOKS.BIN'
+LOOKS_HEADER_SIZE, LOOKS_RECORD_SIZE = 64, 64
+LOOKS_CRC_OFFSET, LOOKS_NAME_OFFSET = 16, 48
 
 
 def stubs():
@@ -63,11 +66,14 @@ def image_with_stubs(img, syms):
     return bytes(m)
 
 
-def looks_file(bad=False):
-    f = bytearray((ROOT / 'releases/em1mk2/v0.4c13/card/EM1MOD/LOOKS.BIN').read_bytes())
-    if bad:
-        f[100] ^= 0xff
-    return bytes(f)
+def published_file(pblk, heap, size):
+    pointer, = struct.unpack_from('<I', pblk, 8)  # P_BUF
+    if pointer == 0:
+        return b''
+    start = pointer - HEAP
+    if 0 <= start <= len(heap) - size:
+        return heap[start:start + size]
+    return None
 
 
 def run_presses(img, code, ready_from, filedata, presses, events=None, secbits=0x1ff, *, state=None, lookmem=0,
@@ -124,34 +130,65 @@ def run_presses(img, code, ready_from, filedata, presses, events=None, secbits=0
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('spec', type=Path, help='release edits.json')
+    parser.add_argument('--looks', type=Path, help='card LOOKS.BIN (defaults to the release card or the legacy fixture)')
+    args = parser.parse_args()
+
+    looks_path = args.looks
+    if looks_path is None:
+        release_card = args.spec.parent / 'card/EM1MOD/LOOKS.BIN'
+        looks_path = release_card if release_card.is_file() else DEFAULT_LOOKS
+    try:
+        good = looks_path.read_bytes()
+    except OSError as exc:
+        parser.error(str(exc))
+    n_file, remainder = divmod(len(good) - LOOKS_HEADER_SIZE, LOOKS_RECORD_SIZE)
+    if remainder or not 1 <= n_file <= 32:
+        parser.error(f'{looks_path}: invalid LOOKS.BIN size ({len(good)} bytes)')
+    crc, = struct.unpack_from('<I', good, LOOKS_CRC_OFFSET)
+    computed_crc = zlib.crc32(good[:LOOKS_CRC_OFFSET] + good[LOOKS_CRC_OFFSET + 4:])
+    if crc != computed_crc:
+        parser.error(f'{looks_path}: CRC-32 mismatch (stored {crc:#010x}, computed {computed_crc:#010x})')
+    bad = bytearray(good)
+    bad[LOOKS_CRC_OFFSET] ^= 1
+
     code, syms = stubs()
-    new = image_with_stubs(V.image(sys.argv[1]), syms)
-    good, bad = looks_file(), looks_file(True)
-    n_file = (len(good) - 64) // 64
+    new = image_with_stubs(V.image(args.spec), syms)
+    print(f'{looks_path}: {len(good)} bytes, {n_file} looks, CRC-32 {crc:#010x}')
     fails = 0
     # ready3: fopen succeeds from its 4th call = press 2, slot D: (two fopen calls per attempt: C: then D:)
-    cases = [('ready3', new, 4, good, 6,
-              lambda o: [x[0] for x in o] == [0, 1, 1, 1, 1, 1] and o[1][3] == n_file and o[-1][2] == 4),
-             ('none', new, 0, good, 10,
-              lambda o: [x[0] for x in o] == [0] * 7 + [0xffff] * 3 and o[-1][1] == 8 and o[-1][2] == 16),
-             ('badcrc', new, 1, bad, 3,
-              lambda o: [x[0] for x in o] == [0xffff] * 3 and o[-1][2] == 1)]
-    for name, img, ready, data, presses, want in cases:
-        o, _, _ = run_presses(img, code, ready, data, presses)
-        ok = all(not (isinstance(x, tuple) and x and x[0] == 'fault') for x in o) and want(o)
+    unavailable = [(0, attempt, attempt * 2, 0) for attempt in range(1, 8)]
+    cases = [
+        ('ready3', 4, good, [(0, 1, 2, 0)] + [(1, 2, 4, n_file)] * 5, good),
+        ('none', 0, good, unavailable + [(0xffff, 8, 16, 0)] * 3, b''),
+        ('badcrc', 1, bytes(bad), [(0xffff, 1, 1, 0)] * 3, b''),
+    ]
+    for name, ready, data, expected_presses, expected_file in cases:
+        o, pblk, heap = run_presses(new, code, ready, data, len(expected_presses))
+        loaded = published_file(pblk, heap, len(good))
+        ok = o == expected_presses and loaded == expected_file
         fails += not ok
         print(f'{name:7s} (state, tries, fopen calls, looks) per press: {o}' + ('' if ok else '  !'))
+        if loaded != expected_file:
+            print('  Published buffer mismatch')
+        if loaded:
+            names = []
+            for offset in range(LOOKS_HEADER_SIZE, len(loaded), LOOKS_RECORD_SIZE):
+                field = loaded[offset + LOOKS_NAME_OFFSET:offset + LOOKS_RECORD_SIZE]
+                names.append(field.split(b'\0', 1)[0].decode('ascii', errors='backslashreplace'))
+            print(f'  Loaded names: {names}')
     other = [0x02000101, 0x02010101, 0x04020301, 0x07010001, 0x01000100, 0x02000200, 0, 0xffffffff]
     o, _, _ = run_presses(new, code, 1, good, 0, events=other)
-    ok = len(o) == len(other) and all(x[0] == 0 and x[1] == 0 and x[2] == 0 for x in o)
+    ok = o == [(0, 0, 0, 0)] * len(other)
     fails += not ok
     print(f'events  (no half-press: {[hex(e) for e in other]}): {o}' + ('' if ok else '  !'))
     o, _, _ = run_presses(new, code, 1, good, 0, events=[HALF] * 3, secbits=0x17f)
-    ok = len(o) == 3 and all(x[0] == 0 and x[1] == 0 and x[2] == 0 for x in o)
+    ok = o == [(0, 0, 0, 0)] * 3
     fails += not ok
     print(f'nosect  (half-press, section 8 bit clear): {o}' + ('' if ok else '  !'))
-    o, _, _ = run_presses(new, code, 1, good, 0, events=[0x04020301, 0x02010100, 0x02000101])
-    ok = len(o) == 3 and [x[0] for x in o] == [0, 1, 1] and o[-1][2] == 1
+    o, pblk, heap = run_presses(new, code, 1, good, 0, events=[0x04020301, 0x02010100, 0x02000101])
+    ok = o == [(0, 0, 0, 0), (1, 1, 1, n_file), (1, 1, 1, n_file)] and published_file(pblk, heap, len(good)) == good
     fails += not ok
     print(f'mixed   (dial, half-press 0x02010100, release): {o}' + ('' if ok else '  !'))
     print('RESULT', 'PASS' if not fails else f'FAIL ({fails})')

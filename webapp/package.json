@@ -10,7 +10,8 @@
     "gen-library": "node scripts/gen-library.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "look-pack": "node --experimental-transform-types scripts/build-look-pack.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -1,0 +1,116 @@
+[
+  { "name": "Provia" },
+  {
+    "name": "Velvia",
+    "file": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_Velvia_33grid_V.1.00.cube",
+    "kind": "cube-log",
+    "ref": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_PROVIA_33grid_V.1.00.cube",
+    "log": "flog2",
+    "whiteEv": 2.5,
+    "warmK": 1,
+    "fallback": "Velvia",
+    "source": "Fujifilm GFX ETERNA 55 v1.10, F-Log2/F-Gamut → BT.709, https://www.fujifilm-x.com/en-gb/support/download/lut/"
+  },
+  { "name": "GR Positive", "fallback": "neutral", "source": "Ricoh GR III Positive Film · chưa có nguồn chuẩn" },
+  {
+    "name": "Ektar 100",
+    "file": "rawtherapee/Kodak Ektar 100.png",
+    "kind": "hald",
+    "warmK": 1,
+    "fallback": "Ektar 100",
+    "source": "RawTherapee Film Simulation Collection 2015-09-20, sRGB, CC BY-SA 4.0, https://rawpedia.pixls.us/film_simulation/"
+  },
+  {
+    "name": "Portra 400",
+    "file": "rawtherapee/Kodak Portra 400 2.png",
+    "kind": "hald",
+    "warmK": 1,
+    "fallback": "Portra 400",
+    "source": "RawTherapee Film Simulation Collection 2015-09-20, Kodak Portra 400 2, sRGB, CC BY-SA 4.0, https://rawpedia.pixls.us/film_simulation/"
+  },
+  {
+    "name": "Gold 200",
+    "file": "t3mujinpack/t3mujinpack - Color Negative - Kodak Gold 200.png",
+    "kind": "hald",
+    "warmK": 1,
+    "fallback": "Gold 200",
+    "source": "t3mujinpack, João Almeida, sRGB, MIT, https://github.com/t3mujinpack/t3mujinpack/tree/0b421f3e25209ed78253d1724a29cc6255c5e7fe/haldcluts"
+  },
+  {
+    "name": "Kodachrome 64",
+    "file": "rawtherapee/Kodak Kodachrome 64.png",
+    "kind": "hald",
+    "warmK": 1,
+    "fallback": "Kodachrome64",
+    "source": "RawTherapee Film Simulation Collection 2015-09-20, sRGB, CC BY-SA 4.0, https://rawpedia.pixls.us/film_simulation/"
+  },
+  {
+    "name": "Classic Neg",
+    "file": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_CLASSIC-Neg._33grid_V.1.00.cube",
+    "kind": "cube-log",
+    "ref": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_PROVIA_33grid_V.1.00.cube",
+    "log": "flog2",
+    "whiteEv": 2.5,
+    "warmK": 1,
+    "fallback": "Classic Neg",
+    "source": "Fujifilm GFX ETERNA 55 v1.10, F-Log2/F-Gamut → BT.709, https://www.fujifilm-x.com/en-gb/support/download/lut/"
+  },
+  { "name": "GR Negative", "fallback": "neutral", "source": "Ricoh GR III Negative Film · chưa có nguồn chuẩn" },
+  {
+    "name": "Classic Chrome",
+    "file": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_CLASSIC-CHROME_33grid_V.1.00.cube",
+    "kind": "cube-log",
+    "ref": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_PROVIA_33grid_V.1.00.cube",
+    "log": "flog2",
+    "whiteEv": 2.5,
+    "warmK": 1,
+    "fallback": "Cl. Chrome",
+    "source": "Fujifilm GFX ETERNA 55 v1.10, F-Log2/F-Gamut → BT.709, https://www.fujifilm-x.com/en-gb/support/download/lut/"
+  },
+  {
+    "name": "Eterna",
+    "file": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_ETERNA_33grid_V.1.00.cube",
+    "kind": "cube-log",
+    "ref": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_PROVIA_33grid_V.1.00.cube",
+    "log": "flog2",
+    "whiteEv": 2.5,
+    "warmK": 1,
+    "fallback": "Eterna",
+    "source": "Fujifilm GFX ETERNA 55 v1.10, F-Log2/F-Gamut → BT.709, https://www.fujifilm-x.com/en-gb/support/download/lut/"
+  },
+  {
+    "name": "Bleach Bypass",
+    "file": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_ETERNA-BB_33grid_V.1.00.cube",
+    "kind": "cube-log",
+    "ref": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_PROVIA_33grid_V.1.00.cube",
+    "log": "flog2",
+    "whiteEv": 2.5,
+    "warmK": 1,
+    "fallback": "Bleach Byp.",
+    "source": "Fujifilm GFX ETERNA 55 v1.10, ETERNA Bleach Bypass, F-Log2/F-Gamut → BT.709, https://www.fujifilm-x.com/en-gb/support/download/lut/"
+  },
+  {
+    "name": "Reala Ace",
+    "file": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_REALA-ACE_33grid_V.1.00.cube",
+    "kind": "cube-log",
+    "ref": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_PROVIA_33grid_V.1.00.cube",
+    "log": "flog2",
+    "whiteEv": 2.5,
+    "warmK": 1,
+    "fallback": "Reala Ace",
+    "source": "Fujifilm GFX ETERNA 55 v1.10, F-Log2/F-Gamut → BT.709, https://www.fujifilm-x.com/en-gb/support/download/lut/"
+  },
+  { "name": "L.ClassicNeo", "fallback": "neutral", "source": "Panasonic Lumix L.ClassicNeo · chưa có nguồn chuẩn" },
+  { "name": "Cinelike V2", "fallback": "neutral", "source": "Panasonic Lumix Cinelike V2 · chưa có nguồn chuẩn" },
+  {
+    "name": "Astia",
+    "file": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_ASTIA_33grid_V.1.00.cube",
+    "kind": "cube-log",
+    "ref": "fuji/gfx-eterna-55-3d-lut-v110/33Grid/F-Log2/FLog2_to_PROVIA_33grid_V.1.00.cube",
+    "log": "flog2",
+    "whiteEv": 2.5,
+    "warmK": 1,
+    "fallback": "Astia",
+    "source": "Fujifilm GFX ETERNA 55 v1.10, F-Log2/F-Gamut → BT.709, https://www.fujifilm-x.com/en-gb/support/download/lut/"
+  }
+]

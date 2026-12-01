@@ -73,11 +73,12 @@ const u8 = (v: number) => v & 0xff;
 // ---- validation (same rules and limits as the tools; messages are for people)
 export interface Problem { look?: number; field: string; message: string }
 
-const NAME_RE = /^[\x20-\x3f\x41-\x7e]{1,12}$/;          // printable ASCII except '@' (OSD symbol escape)
-export function nameProblem(name: string): string | null {
+const NAME_RE = /^[\x20-\x3f\x41-\x7e]+$/;              // printable ASCII except '@' (OSD symbol escape)
+type NameLength = typeof NAME_MAX | typeof SLOT_NAME_MAX;
+export function nameProblem(name: string, maxLength: NameLength = NAME_MAX): string | null {
   if (name.length === 0) return 'Name is empty.';
   if (name !== name.trim()) return 'No spaces at the start or end of the name.';
-  if (name.length > NAME_MAX) return `At most ${NAME_MAX} characters (${name.length}).`;
+  if (name.length > maxLength) return `At most ${maxLength} characters (${name.length}).`;
   if (name.includes('@')) return '"@" is not allowed (the camera uses it for symbols).';
   if (!NAME_RE.test(name)) return 'Plain ASCII letters, digits, spaces and punctuation only.';
   return null;
@@ -85,10 +86,10 @@ export function nameProblem(name: string): string | null {
 
 const intIn = (v: unknown, lo: number, hi: number) => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi;
 
-export function validateLook(l: Look, i?: number): Problem[] {
+export function validateLook(l: Look, i?: number, maxNameLength: NameLength = NAME_MAX): Problem[] {
   const p: Problem[] = [];
   const add = (field: string, message: string) => p.push({ look: i, field, message });
-  const np = nameProblem(l.name);
+  const np = nameProblem(l.name, maxNameLength);
   if (np) add('name', np);
   if (new TextEncoder().encode(l.notes).length > NOTE_MAX) add('notes', `Notes: at most ${NOTE_MAX} bytes.`);
   if (l.kind !== 'colour' && l.kind !== 'mono') add('kind', 'Kind must be colour or mono.');
@@ -118,12 +119,12 @@ export function validateLook(l: Look, i?: number): Problem[] {
   return p;
 }
 
-export function validatePack(pack: Pack): Problem[] {
+export function validatePack(pack: Pack, maxNameLength: NameLength = NAME_MAX): Problem[] {
   const p: Problem[] = [];
   const n = pack.looks.length;
   if (n < 1) p.push({ field: 'looks', message: 'A pack needs at least one look.' });
   if (n > MAX_LOOKS) p.push({ field: 'looks', message: `At most ${MAX_LOOKS} looks (the camera's limit); this pack has ${n}.` });
-  pack.looks.forEach((l, i) => p.push(...validateLook(l, i)));
+  pack.looks.forEach((l, i) => p.push(...validateLook(l, i, maxNameLength)));
   const seen = new Map<string, number>();
   pack.looks.forEach((l, i) => {
     const k = l.name.toLowerCase();
@@ -173,7 +174,7 @@ export function lookRecord(l: Look, fw: Fw = FW): Uint8Array {
   }
   if (!mono && l.lens_correction && fw >= 25) r[MASK_OFF] |= MASK_KEEP_CORRECTION;
   const nm = new TextEncoder().encode(l.name);
-  r.set(nm.subarray(0, 15), NAME_OFF);
+  r.set(nm.subarray(0, SLOT_NAME_MAX), NAME_OFF);
   return r;
 }
 
@@ -193,8 +194,8 @@ export class PackError extends Error {
 }
 
 /** Validated LOOKS.BIN bytes for the pack (throws PackError). */
-export function encodeLooksBin(pack: Pack, fw: Fw = FW): Uint8Array {
-  const probs = validatePack({ ...pack, slots: {} });
+export function encodeLooksBin(pack: Pack, fw: Fw = FW, maxNameLength: NameLength = NAME_MAX): Uint8Array {
+  const probs = validatePack({ ...pack, slots: {} }, maxNameLength);
   if (probs.length) throw new PackError(probs);
   const n = pack.looks.length;
   const out = new Uint8Array(HDR_LEN + REC_LEN * n);

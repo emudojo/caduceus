@@ -7,7 +7,7 @@
 // engine behind Color Creator) and the tone block's highlights / midtones / shadows. Not yet: WB shift, effects,
 // vignette, grain, blacks/whites, and true B&W for mono looks (they render as low-vividness Color Creator).
 // toEm1() translates a look to what the camera renders, for the preview only; the look itself is never changed.
-import { encodeLooksBin, FW_LATEST } from '../format';
+import { encodeLooksBin, FW_LATEST, SLOT_NAME_MAX } from '../format';
 import type { Pack, Look } from '../pack';
 import type { Target } from './types';
 
@@ -16,7 +16,8 @@ export const EM1_CARD_RELEASE = 'v0.4c15';
 
 export function encodeEm1LooksBin(pack: Pack): Uint8Array {
   // The E-P7 compatibility selector must not discard fields read by the E-M1 II.
-  return encodeLooksBin(pack, FW_LATEST);
+  // The E-M1 II card loader accepts all 15 printable bytes of the shared name field.
+  return encodeLooksBin(pack, FW_LATEST, SLOT_NAME_MAX);
 }
 
 /** The parts of a look the E-M1 II firmware ignores today (for help text). */
