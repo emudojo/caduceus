@@ -18,6 +18,19 @@ def walk(first, key, prefix, count):
     return steps
 
 
+def info_walk(count):
+    """Open and close the INFO help on each of the first menu rows."""
+    steps = ['menu']
+    for i in range(1, count + 1):
+        steps += [f'shot:row-{i:02}.png', 'info', f'shot:info-{i:02}.png', 'info', 'down']
+    return steps
+
+
+# The SCP cursor order: the arrow keys follow the stock cell order on both layouts.
+SCP_WALK = ['ok', 'shot:scp.png', *(step for i in range(1, 13) for step in ('right', f'shot:right-{i:02}.png')),
+            'down', 'shot:down-1.png', 'down', 'shot:down-2.png']
+
+
 CASES = {
     'stock-tabs': ('stock', walk(['menu'], 'down', 'tab', 6)),
     'stock-custom': ('stock', walk(['menu', *(['down'] * 4), 'right'], 'down', 'custom', 21)),
@@ -33,6 +46,10 @@ CASES = {
         'menu', *(['down'] * 5), 'right', 'down', 'down', 'shot:language-row.png',
         'ok', 'shot:language-picker.png',
     ]),
+    'stock-info': ('stock', info_walk(6)),
+    'stock-scp': ('stock', SCP_WALK),
+    'new-ui-info': ('new-ui', info_walk(6)),
+    'new-ui-scp': ('new-ui', SCP_WALK),
     'new-ui-tabs': ('new-ui', [
         *walk(['menu'], 'right', 'forward', 8), 'right', 'shot:forward-wrap.png',
         *walk(['left'], 'left', 'backward', 8), 'left', 'shot:backward-wrap.png',
@@ -57,6 +74,19 @@ CASES = {
         'ok', 'shot:reset-return.png', 'card:out', 's2', 'shot:no-card.png',
     ]),
 }
+
+
+def help_box(row, info):
+    """True when INFO drew the help box: a near-black panel of at least 5% of the screen more than the row view."""
+    from PIL import Image
+
+    def dark(path):
+        with Image.open(path) as image:
+            grey = image.convert('L')
+            return sum(grey.histogram()[:12]), grey.width * grey.height
+    before, area = dark(row)
+    after, _ = dark(info)
+    return after - before > area // 20
 
 
 def capture(session, out, device, case, language, image):
@@ -84,6 +114,12 @@ def capture(session, out, device, case, language, image):
     if case == 'new-ui-pages':
         frames = {shots.get(f'page-{i:02}.png') for i in range(1, 41)}
         ok = ok and None not in frames and len(frames) == 40
+    # The stock menu is drawn on black, so only the New UI's grey page shows the help box this way.
+    if case == 'new-ui-info' and ok:
+        empty = [i for i in range(1, 7) if not help_box(target / f'row-{i:02}.png', target / f'info-{i:02}.png')]
+        if empty:
+            print(f'{case}/{language}: no help box at rows {empty}', flush=True)
+        ok = not empty
     print(f'{case}/{language}: {len(shots)} captures, {"pass" if ok else "fail"} (session exit {result.returncode})',
           flush=True)
     return ok, shots

@@ -21,8 +21,9 @@ import caduceus
 from omdem1mk2_new_ui import BASE_RELEASE, DB_SHA256, build_manifests
 
 RELEASE = 'v0.4c17-newui-vi'
-# DCOLYMP/E1259999.BIN as built from stock 3.7 and checked in OM-Emu (LCD and EVF tabs, pages, language picker).
-PACKAGE_SHA256 = '29fe1c1cad1ba4f7ca600264abb36dbec47de7bd27d43bab144c92d935bd37c7'
+# DCOLYMP/E1259999.BIN as built from stock 3.7 and checked in OM-Emu (LCD and EVF tabs, pages, language picker,
+# INFO help on every New UI item, stock SCP layout and colours, Vietnamese glyphs drawn from the stock font).
+PACKAGE_SHA256 = '051750d2cb145929888dac7fd20905a2150d05cd5d024afbf2daddb7458c6236'
 DB_NAME = 'db.firmware.0.4.7.exe'
 DB_URL = f'https://github.com/azqeurio/om-c-firmware/releases/download/dbv0.4.7/{DB_NAME}'
 DB_PAGE = 'https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7'

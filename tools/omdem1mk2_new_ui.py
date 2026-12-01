@@ -31,6 +31,21 @@ E125_RIGHT_VTABLE_SLOT = 0x61220DA4
 DB_WRONG_SLOT_OLD = bytes.fromhex('93fee3')
 E125_RIGHT_SLOT_OLD = bytes.fromhex('88fee3')
 DB_SLOT_HOOK = bytes.fromhex('898abc')
+# DB edits used only by the Super Control Panel, kept out so the SCP stays the stock E-M1 II layout and
+# cursor order: the SCP view's draw method redirected to DB's 4x6 grid (0x60bc99a0), its colour tables, and
+# the SCP title and highlighted-cell text colour indices (28 -> 25 and 27 -> 31, white on the stock panel).
+# Found in OM-Emu by tracing which DB edits the menu and the SCP read, then by removing edits until the SCP
+# matched C17 pixel for pixel with the New UI menu screens unchanged.
+# Values: SHA-256 prefix of DB's new bytes, so a different DB release is refused rather than half-applied.
+DB_SCP_EDITS = {
+    0x60E0E7FB: '68aa2e2ee5dff96e',
+    0x60E10C7C: 'ffe679bb831c95b6',
+    0x6117B214: '6ee0571e12e159cc',
+    0x611ED370: 'c9fb2f00d4887b0f',
+    0x611ED76C: '57c26ca1ed0cf93c',
+    0x611ED7C0: 'b8368b2309d2c5fe',
+    0x611ED820: '5e3f33cd14231bd4',
+}
 DB_UI_BLOCK = 0x60BC8800
 DB_TITLE_COPY = 0x60BC988D
 DB_TITLE_TABLE = 0x60BD4228
@@ -150,6 +165,23 @@ def new_ui_edits(target, camera):
     return edits
 
 
+def without_db_scp(edits):
+    """Drop DB's Super Control Panel edits, checking each one is the expected DB change."""
+    kept = []
+    found = set()
+    for edit in edits:
+        address = int(edit['addr'], 16)
+        if address not in DB_SCP_EDITS:
+            kept.append(edit)
+            continue
+        if hashlib.sha256(bytes.fromhex(edit['new'])).hexdigest()[:16] != DB_SCP_EDITS[address]:
+            raise ValueError(f'unexpected New UI SCP edit at {address:#x}')
+        found.add(address)
+    if found != DB_SCP_EDITS.keys():
+        raise ValueError('db firmware manifest is missing a New UI SCP edit')
+    return kept
+
+
 def title_jump(address, target):
     return b'\xdc' + struct.pack('<i', target - address)
 
@@ -222,7 +254,7 @@ def build_manifests(db_release, stock_bytes, vietnamese=False, vietnamese_titles
     db_edits = new_ui_edits(read_db_target(db_release), camera)
     components = {caduceus.kind(head): data for _, head, data, _ in caduceus.parse(stock_bytes)}
     # DB's pages mix items from every stock menu; without this INFO finds help only for the hosting page.
-    edits = [*db_edits, *menu_help_edits(components[0x100], camera)]
+    edits = [*without_db_scp(db_edits), *menu_help_edits(components[0x100], camera)]
 
     db = {**c17, 'version': 'dbv0.4.7-em1ii-new-ui', 'edits': db_edits}
     combined = {**c17, 'version': 'v0.4c17-dbv0.4.7-new-ui', 'edits': [*c17['edits'], *edits]}
