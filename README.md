@@ -13,6 +13,8 @@
 
 The shooting features (looks, XPan, 21:9, 9-hour video, focus stacking) are the same. Flash **only one** of them.
 
+Already running C17 or C17 + New UI? Use the [look installer](#install-a-look-pack-on-c17) to swap card packs.
+
 ### Main build: v0.4c17
 
 > [!CAUTION]
@@ -47,6 +49,43 @@ The steps are the same as the main build, except steps 2 and 3:
 - After flashing, pick **Tiếng Việt** in the camera's language menu.
 
 To go back to the stock menu, flash `restore/E1259999.BIN` to return to stock 3.7, then flash the main v0.4c17 build.
+
+### Install a look pack on C17
+
+Download [`caduceus-em1ii-look-installer.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-v0.4c17/caduceus-em1ii-look-installer.exe) for 64-bit Windows. It works with **C17 and C17 + New UI** and writes your
+chosen `EM1MOD/LOOKS.BIN` plus a backup of the current look pack to the card. The two firmware installers are listed above.
+
+1. Put a local `LOOKS.BIN` beside the EXE, or enter its full path when prompted.
+2. Insert the camera's SD card, run the EXE and confirm the destination. It checks the v3 pack header and CRC
+   and saves the previous pack as `EM1MOD/LOOKS-<sha256>.BIN.bak` before replacing it.
+3. Eject the card, put it in the camera, then half-press the shutter and check **Film** in Color Creator.
+
+To restore a previous pack, select its `.BIN.bak` file as the source.
+
+Use a Control Panel export or [build a look pack on your computer](lut-sources/README.md). The release asset is
+the installer. LUT sources, fitted packs and A/B comparisons are generated for personal use on your computer.
+
+From PowerShell, pass the pack and card explicitly with
+
+```powershell
+.\caduceus-em1ii-look-installer.exe "D:\looks\LOOKS.BIN" --sd E:
+```
+
+<details>
+<summary>Build the Windows look installer from source</summary>
+
+Run from the repository root with 64-bit Windows Python.
+
+```powershell
+python -m pip install pyinstaller==6.22.3
+$lookInstallerOut = Join-Path $PWD 'out/em1ii-c17-look-installer-release'
+New-Item -ItemType Directory -Path $lookInstallerOut -Force | Out-Null
+python -m PyInstaller --onefile --name caduceus-em1ii-look-installer --paths . `
+  --specpath $lookInstallerOut --distpath "$lookInstallerOut/dist" --workpath "$lookInstallerOut/work" `
+  --add-data "$PWD/LICENSE:." --add-data "$PWD/NOTICE:." tools/em1mk2-look-installer.py
+```
+
+</details>
 
 **Caduceus for E-M1 II** is a port of [Caduceus](https://github.com/cakelesscoder/caduceus-ep7) (open-source
 firmware patches for the Olympus PEN E-P7) to the **Olympus OM-D E-M1 Mark II on firmware 3.7** (build 3700,

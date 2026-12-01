@@ -3,6 +3,8 @@
 from contextlib import redirect_stdout
 import io
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -170,8 +172,44 @@ class ReleaseTests(unittest.TestCase):
                     cam.restore_path: sums['restore-stock.pkg.bin'],
                 })
 
+    def test_look_installer_validates_and_backs_up_the_old_card_pack(self):
+        _, _, files, _ = load_release('v0.4c17', 'em1mk2')
+        full = files['EM1MOD/LOOKS.BIN']
+        previous = bytearray(full[:128])
+        previous[12:16] = (64).to_bytes(4, 'little')
+        previous[24:26] = (1).to_bytes(2, 'little')
+        previous[16:20] = zlib.crc32(previous[:16] + previous[20:]).to_bytes(4, 'little')
+        installer = Path(__file__).with_name('em1mk2-look-installer.py')
+        with TemporaryDirectory() as tmp:
+            source, sd = Path(tmp, 'selected.bin'), Path(tmp, 'sd')
+            (sd / 'DCIM').mkdir(parents=True)
+            (sd / 'EM1MOD').mkdir()
+            existing = sd / 'EM1MOD' / 'LOOKS.BIN'
+            existing.write_bytes(previous)
+            backup = existing.parent / f'LOOKS-{caduceus.sha(previous)}.BIN.bak'
+            def run(*flags):
+                return subprocess.run([sys.executable, str(installer), str(source), '--sd', str(sd), *flags],
+                                      stdin=subprocess.DEVNULL, capture_output=True, text=True)
+
+            source.write_bytes(full[:-1] + bytes([full[-1] ^ 1]))
+            invalid = run('--yes')
+            self.assertEqual(invalid.returncode, 1)
+            self.assertIn('CRC', invalid.stderr)
+            self.assertEqual(existing.read_bytes(), previous)
+            self.assertFalse(backup.exists())
+
+            source.write_bytes(full)
+            self.assertEqual(run().returncode, 0)
+            self.assertEqual(existing.read_bytes(), previous)
+            for _ in range(2):
+                copied = run('--yes')
+                self.assertEqual(copied.returncode, 0, copied.stderr)
+                self.assertEqual(existing.read_bytes(), full)
+                self.assertEqual(backup.read_bytes(), previous)
+            self.assertEqual(set(sd.iterdir()), {sd / 'DCIM', sd / 'EM1MOD'})
+            self.assertEqual(set(existing.parent.iterdir()), {existing, backup})
+
     def test_new_ui_installer_refuses_an_unpinned_db_release_before_reading_stock(self):
-        import sys
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import omdem1mk2_newui_installer as installer
 

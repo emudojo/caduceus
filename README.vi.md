@@ -13,6 +13,8 @@
 
 Tính năng chụp (look, XPan, 21:9, video 9 giờ, focus stacking) giống nhau. Chỉ nạp **một** trong hai bản.
 
+Máy đã chạy C17 hoặc C17 + New UI thì dùng [công cụ chép look lên thẻ](#chép-gói-look-lên-thẻ-c17) để đổi gói.
+
 ### Bản chính: v0.4c17
 
 > [!CAUTION]
@@ -46,6 +48,27 @@ Các bước giống bản chính, chỉ khác bước 2 và 3:
 - Sau khi nạp, chọn **Tiếng Việt** trong menu ngôn ngữ của máy.
 
 Muốn quay lại menu gốc: nạp `restore/E1259999.BIN` để về firmware gốc 3.7, rồi nạp bản chính v0.4c17.
+
+### Chép gói look lên thẻ C17
+
+Tải [`caduceus-em1ii-look-installer.exe`](https://github.com/xtruong88/caduceus-em1ii/releases/download/em1mk2-v0.4c17/caduceus-em1ii-look-installer.exe) cho Windows 64 bit. Công cụ dùng với **C17 và C17 + New UI**, chỉ ghi file
+look `EM1MOD/LOOKS.BIN` đã chọn và bản sao lưu lên thẻ. Hai EXE cài firmware nằm ở bảng phía trên.
+
+1. Đặt `LOOKS.BIN` cạnh EXE hoặc nhập đường dẫn file khi chương trình hỏi.
+2. Cắm thẻ SD của máy, mở EXE và xác nhận đúng ổ. Công cụ kiểm header v3 và CRC, rồi sao lưu gói cũ thành
+   `EM1MOD/LOOKS-<sha256>.BIN.bak` trước khi thay file.
+3. Tháo thẻ an toàn, lắp lại vào máy, nhấn nửa cò rồi kiểm tra trang **Film** trong Color Creator.
+
+Muốn khôi phục gói cũ, chọn file `.BIN.bak` tương ứng làm nguồn.
+
+Dùng file xuất từ Control Panel hoặc [tự build gói trên máy](lut-sources/README.md). Release cung cấp công cụ chép
+thẻ. LUT gốc, gói đã fit và gói A/B được tạo trên máy để dùng cá nhân.
+
+Có thể chỉ định file và thẻ trong PowerShell.
+
+```powershell
+.\caduceus-em1ii-look-installer.exe "D:\looks\LOOKS.BIN" --sd E:
+```
 
 **Caduceus cho E-M1 II** là bản port của [Caduceus](https://github.com/cakelesscoder/caduceus-ep7) (bộ patch firmware
 mã nguồn mở cho Olympus PEN E-P7) sang **Olympus OM-D E-M1 Mark II firmware 3.7** (build 3700, model 0x1250). Nó đưa
