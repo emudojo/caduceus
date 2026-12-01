@@ -1,0 +1,66 @@
+name: Build New UI for macOS Apple Silicon
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/build-newui-macos.yml'
+      - 'caduceus.py'
+      - 'releases/em1mk2/v0.4c17/**'
+      - 'tools/build-newui-macos.sh'
+      - 'tools/install-newui-macos.command'
+      - 'tools/requirements-newui-macos.txt'
+      - 'tools/omdem1mk2_newui_installer.py'
+      - 'tools/omdem1mk2_new_ui.py'
+      - 'tools/omdem1mk2_menu_help.py'
+      - 'tools/omdem1mk2_vietnamese.py'
+      - 'tools/osd_extract.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: arm64
+
+      - name: Test the builder
+        run: python3 -m unittest tools.test_caduceus_releases
+
+      - name: Bundle the native installer
+        run: |
+          python3 -m pip install -r tools/requirements-newui-macos.txt
+          bash tools/build-newui-macos.sh
+
+      - name: Verify the extracted installer builds the pinned camera package
+        run: |
+          artifact_dir=out/newui-macos
+          (cd "$artifact_dir" && shasum -a 256 -c SHA256SUMS)
+          smoke_dir="$RUNNER_TEMP/newui-smoke"
+          ditto -x -k "$artifact_dir/caduceus-em1ii-newui-macos-arm64.zip" "$smoke_dir"
+          bundle="$smoke_dir/Caduceus E-M1 II New UI"
+          launcher="$bundle/Install Caduceus New UI.command"
+          "$launcher" --help
+
+          db_file="$smoke_dir/db.firmware.0.4.7.exe"
+          db_url=$(PYTHONPATH=tools python3 -c 'from omdem1mk2_newui_installer import DB_URL; print(DB_URL)')
+          curl --fail --location --retry 3 --output "$db_file" "$db_url"
+          CADUCEUS_CARD_DIRS='' "$launcher" --db "$db_file" --accept-license </dev/null
+          python3 caduceus.py verify "$bundle/out/em1mk2-v0.4c17-newui-vi"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caduceus-em1ii-newui-macos-arm64
+          path: |
+            out/newui-macos/caduceus-em1ii-newui-macos-arm64.zip
+            out/newui-macos/SHA256SUMS
+          if-no-files-found: error

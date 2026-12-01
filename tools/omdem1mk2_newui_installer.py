@@ -100,15 +100,24 @@ def cmd_install(a):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog='caduceus-em1ii-newui.exe' if caduceus.FROZEN else Path(__file__).name,
+    parser = argparse.ArgumentParser(prog=Path(sys.executable if caduceus.FROZEN else __file__).name,
                                      description=__doc__.splitlines()[0])
     parser.add_argument('--db', help=f'path to {DB_NAME} (default: next to this program, cache or Downloads)')
     parser.add_argument('--stock', help='path to the original E-M1 II firmware 3.7 (default: find or download it)')
-    parser.add_argument('--sd', help='SD card root to copy to after confirmation, for example E:')
+    parser.add_argument('--sd', help='SD card root to copy to after confirmation, for example E: or /Volumes/CAMERA')
     parser.add_argument('--accept-license', action='store_true',
                         help='confirm acceptance of the OM firmware license for unattended downloads')
     a = parser.parse_args(argv)
     try:
+        if caduceus.FROZEN and sys.platform == 'darwin':
+            # A frozen Python may have no certificate store on a different Mac.
+            import ssl
+
+            import certifi
+
+            context = ssl.create_default_context()
+            context.load_verify_locations(cafile=certifi.where())
+            urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=context)))
         return cmd_install(a)
     except (caduceus.Refuse, ValueError, OSError) as e:
         print(f'refused: {e}', file=sys.stderr)

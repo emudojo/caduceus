@@ -4,7 +4,7 @@
 
 ## Cài nhanh
 
-**Chọn bản nào?** Cả hai chỉ dành cho **E-M1 Mark II đang ở firmware 3.7**, Windows 64 bit, và chưa chạy trên máy thật.
+**Chọn bản nào?** Cả hai dành cho **E-M1 Mark II đang ở firmware 3.7**. Hai EXE chạy trên Windows 64 bit. New UI có thêm [bản Apple Silicon](#new-ui-trên-macos-apple-silicon).
 
 | Bản | Menu | Tệp tải | Dành cho |
 |---|---|---|---|
@@ -53,6 +53,29 @@ Các bước giống bản chính, chỉ khác bước 2 và 3:
 - Sau khi nạp, chọn **Tiếng Việt** trong menu ngôn ngữ của máy.
 
 Muốn quay lại menu gốc: nạp `restore/E1259999.BIN` để về firmware gốc 3.7, rồi nạp bản chính v0.4c17.
+
+#### New UI trên macOS Apple Silicon
+
+Trên Mac dùng chip M, mở một lần chạy đã thành công của [workflow New UI macOS](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newui-macos.yml)
+và tải artifact `caduceus-em1ii-newui-macos-arm64`. Artifact chứa `caduceus-em1ii-newui-macos-arm64.zip` và
+`SHA256SUMS`. Bản Mac dùng gói firmware mô tả ở trên và được cung cấp qua Actions để thử nghiệm.
+
+1. Mở Terminal tại thư mục artifact và chạy `shasum -a 256 -c SHA256SUMS`. Giải nén ZIP bộ cài vào thư mục có quyền ghi.
+2. Mở `Install Caduceus New UI.command` trong Finder. Trình cài chạy trong Terminal và có sẵn Python.
+   Nếu macOS chặn bản ký ad hoc, kiểm tra SHA-256 rồi làm theo [hướng dẫn Open Anyway của Apple](https://support.apple.com/vi-vn/102445).
+3. Đồng ý tải tệp và chấp nhận giấy phép OM khi chương trình hỏi. Cắm thẻ SD của máy ảnh và xác nhận đúng ổ trước khi chép.
+   Giữ thư mục `out` cạnh trình cài để dùng tệp khôi phục firmware gốc. Các bước thao tác trên máy ảnh giống phần trên.
+
+Để tự dựng ZIP trên Mac chip M, dùng Python 3.12 bản arm64 trong môi trường ảo.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r tools/requirements-newui-macos.txt
+bash tools/build-newui-macos.sh
+```
+
+ZIP và tệp SHA-256 nằm trong `out/newui-macos/`.
 
 ### Chép gói look lên thẻ C17
 

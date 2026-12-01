@@ -4,7 +4,7 @@
 
 ## Quick start
 
-**Which build?** Both are only for an **E-M1 Mark II on firmware 3.7**, 64-bit Windows, and neither has run on a camera yet.
+**Which build?** Both target the **E-M1 Mark II on firmware 3.7**. The Windows installers require 64-bit Windows, and New UI also has an [Apple Silicon build](#new-ui-on-macos-apple-silicon).
 
 | Build | Menu | Download | For |
 |---|---|---|---|
@@ -55,6 +55,30 @@ The steps are the same as the main build, except steps 2 and 3:
 - After flashing, pick **Tiếng Việt** in the camera's language menu.
 
 To go back to the stock menu, flash `restore/E1259999.BIN` to return to stock 3.7, then flash the main v0.4c17 build.
+
+#### New UI on macOS Apple Silicon
+
+On an M-series Mac, open a successful run of the [New UI macOS workflow](https://github.com/xtruong88/caduceus-em1ii/actions/workflows/build-newui-macos.yml)
+and download the `caduceus-em1ii-newui-macos-arm64` artifact. It contains `caduceus-em1ii-newui-macos-arm64.zip`
+and its `SHA256SUMS`. The Mac build uses the camera package described above and is available for testing through Actions.
+
+1. In Terminal, run `shasum -a 256 -c SHA256SUMS` in the downloaded artifact folder. Extract the installer ZIP into a writable folder.
+2. Open `Install Caduceus New UI.command` in Finder. It opens Terminal and runs the native installer with its bundled Python.
+   If macOS blocks the ad-hoc-signed build, follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445)
+   after checking its checksum.
+3. Accept the downloads and OM licence when prompted. Insert your camera SD card and confirm the volume before copying.
+   Keep the `out` folder beside the launcher for the stock restore file. The camera steps are the same as above.
+
+To build the archive from source on an Apple Silicon Mac, use native Python 3.12 in a virtual environment.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r tools/requirements-newui-macos.txt
+bash tools/build-newui-macos.sh
+```
+
+The ZIP and its checksum are written to `out/newui-macos/`.
 
 ### Install a look pack on C17
 
