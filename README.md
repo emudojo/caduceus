@@ -37,8 +37,14 @@ Full guide (Vietnamese): [huong-dan-firmware-em1-ii.md](docs/huong-dan-firmware-
 ### Optional build: New UI in Vietnamese
 
 v0.4c17 plus the 8-tab, 40-page horizontal menu of [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7)
-(by azqeurio), with a Vietnamese UI. The menu has been checked in the emulator, not yet flashed on a camera.
+(by azqeurio), with a Vietnamese UI. Only the menu changes: the Super Control Panel keeps the stock E-M1 II layout.
 [Download and notes](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi)
+
+**Status (2026-12-01).** The first camera test found an empty INFO screen on most items, a confusing 4×6 Super
+Control Panel and uneven Vietnamese letters. The source now fixes all three. Every New UI item shows its stock INFO
+help, the Super Control Panel is the stock one, and Vietnamese letters are drawn from the camera's own font. These
+fixes are checked in the emulator only. The EXE on the release page is still the first build; it will be replaced
+after a second camera test.
 
 The steps are the same as the main build, except steps 2 and 3:
 

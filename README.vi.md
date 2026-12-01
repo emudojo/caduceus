@@ -37,8 +37,13 @@ Hướng dẫn đầy đủ (sao lưu, xử lý lỗi): [huong-dan-firmware-em1-
 ### Bản tuỳ chọn: New UI tiếng Việt
 
 v0.4c17 cộng menu ngang 8 tab, 40 trang của [db firmware v0.4.7](https://github.com/azqeurio/om-c-firmware/releases/tag/dbv0.4.7)
-(tác giả azqeurio), giao diện tiếng Việt. Menu đã được kiểm trên giả lập, chưa nạp trên máy thật.
+(tác giả azqeurio), giao diện tiếng Việt. Chỉ menu thay đổi: SCP (Super Control Panel) giữ bố cục gốc của E-M1 II.
 [Trang tải và ghi chú](https://github.com/xtruong88/caduceus-em1ii/releases/tag/em1mk2-newui-v0.4c17-vi)
+
+**Tình trạng (01/12/2026).** Lần thử máy đầu tiên gặp ba lỗi: nhấn INFO ra màn trống ở hầu hết các mục, SCP dạng
+lưới 4×6 rối, và chữ tiếng Việt không đều. Mã nguồn hiện đã sửa cả ba. Mọi mục New UI đều hiện hướng dẫn INFO của
+máy gốc, SCP là SCP gốc, và chữ có dấu được vẽ từ chính font của máy. Các bản sửa này mới kiểm trên giả lập. EXE trên
+trang tải vẫn là bản đầu tiên; sẽ thay sau lần thử máy thứ hai.
 
 Các bước giống bản chính, chỉ khác bước 2 và 3:
 
