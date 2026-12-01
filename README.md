@@ -63,22 +63,20 @@ and download the `caduceus-em1ii-newui-macos-arm64` artifact. It contains `caduc
 and its `SHA256SUMS`. The Mac build uses the camera package described above and is available for testing through Actions.
 
 1. In Terminal, run `shasum -a 256 -c SHA256SUMS` in the downloaded artifact folder. Extract the installer ZIP into a writable folder.
-2. Open `Install Caduceus New UI.command` in Finder. It opens Terminal and runs the native installer with its bundled Python.
-   If macOS blocks the ad-hoc-signed build, follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445)
+2. Open `Install Caduceus New UI.command` in Finder. It opens Terminal and uses the bundled arm64 Python.
+   If macOS blocks the launcher, follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445)
    after checking its checksum.
 3. Accept the downloads and OM licence when prompted. Insert your camera SD card and confirm the volume before copying.
    Keep the `out` folder beside the launcher for the stock restore file. The camera steps are the same as above.
 
-To build the archive from source on an Apple Silicon Mac, use native Python 3.12 in a virtual environment.
+Build the archive from the repository root on Windows, Linux or macOS with Python 3.10 or newer.
+The build script verifies the SHA-256 of the prebuilt arm64 Python and dependencies before packaging them.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r tools/requirements-newui-macos.txt
-bash tools/build-newui-macos.sh
+python3 tools/build-newui-macos.py
 ```
 
-The ZIP and its checksum are written to `out/newui-macos/`.
+On Windows, use `python` in place of `python3`. The ZIP and its checksum are written to `out/newui-macos/`.
 
 ### Install a look pack on C17
 

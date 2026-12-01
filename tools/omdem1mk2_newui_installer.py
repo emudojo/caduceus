@@ -109,8 +109,8 @@ def main(argv=None):
                         help='confirm acceptance of the OM firmware license for unattended downloads')
     a = parser.parse_args(argv)
     try:
-        if caduceus.FROZEN and sys.platform == 'darwin':
-            # A frozen Python may have no certificate store on a different Mac.
+        if sys.platform == 'darwin' and (caduceus.FROZEN or os.environ.get('CADUCEUS_MACOS_BUNDLE') == '1'):
+            # Portable Python may have no certificate store on the user's Mac.
             import ssl
 
             import certifi

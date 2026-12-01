@@ -61,21 +61,19 @@ và tải artifact `caduceus-em1ii-newui-macos-arm64`. Artifact chứa `caduceus
 `SHA256SUMS`. Bản Mac dùng gói firmware mô tả ở trên và được cung cấp qua Actions để thử nghiệm.
 
 1. Mở Terminal tại thư mục artifact và chạy `shasum -a 256 -c SHA256SUMS`. Giải nén ZIP bộ cài vào thư mục có quyền ghi.
-2. Mở `Install Caduceus New UI.command` trong Finder. Trình cài chạy trong Terminal và có sẵn Python.
-   Nếu macOS chặn bản ký ad hoc, kiểm tra SHA-256 rồi làm theo [hướng dẫn Open Anyway của Apple](https://support.apple.com/vi-vn/102445).
+2. Mở `Install Caduceus New UI.command` trong Finder. Trình cài chạy trong Terminal bằng Python arm64 đi kèm.
+   Nếu macOS chặn trình cài, kiểm tra SHA-256 rồi làm theo [hướng dẫn Open Anyway của Apple](https://support.apple.com/vi-vn/102445).
 3. Đồng ý tải tệp và chấp nhận giấy phép OM khi chương trình hỏi. Cắm thẻ SD của máy ảnh và xác nhận đúng ổ trước khi chép.
    Giữ thư mục `out` cạnh trình cài để dùng tệp khôi phục firmware gốc. Các bước thao tác trên máy ảnh giống phần trên.
 
-Để tự dựng ZIP trên Mac chip M, dùng Python 3.12 bản arm64 trong môi trường ảo.
+Để tự dựng ZIP, chạy lệnh sau ở thư mục gốc của repo trên Windows, Linux hoặc macOS với Python 3.10 trở lên.
+Script kiểm SHA-256 của Python arm64 và các thư viện dựng sẵn trước khi đóng gói.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r tools/requirements-newui-macos.txt
-bash tools/build-newui-macos.sh
+python3 tools/build-newui-macos.py
 ```
 
-ZIP và tệp SHA-256 nằm trong `out/newui-macos/`.
+Trên Windows, dùng `python` thay cho `python3`. ZIP và tệp SHA-256 nằm trong `out/newui-macos/`.
 
 ### Chép gói look lên thẻ C17
 
