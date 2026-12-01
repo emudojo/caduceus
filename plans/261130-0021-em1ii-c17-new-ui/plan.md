@@ -2,6 +2,7 @@
 title: "New UI trên nền Caduceus E-M1 II v0.4c17"
 status: in-progress
 created: 2026-11-30
+blockedBy: [261201-1415-em1ii-new-ui-tester-fixes]
 ---
 
 # New UI trên nền Caduceus E-M1 II v0.4c17
