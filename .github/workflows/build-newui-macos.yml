@@ -14,6 +14,7 @@ on:
       - 'tools/omdem1mk2_new_ui.py'
       - 'tools/omdem1mk2_menu_help.py'
       - 'tools/omdem1mk2_vietnamese.py'
+      - 'tools/omdem1mk2-vi.json'
       - 'tools/osd_extract.py'
   workflow_dispatch:
 

@@ -22,6 +22,7 @@ python3 -m PyInstaller --onefile --console --target-arch arm64 --name "$name" \
     --add-data "$release_dir/build.json:$release_dir" \
     --add-data "$release_dir/edits.json:$release_dir" \
     --add-data "$release_dir/card/EM1MOD/LOOKS.BIN:$release_dir/card/EM1MOD" \
+    --add-data "tools/omdem1mk2-vi.json:." \
     --copy-metadata Pillow --copy-metadata certifi tools/omdem1mk2_newui_installer.py
 
 lipo -verify_arch arm64 "$bundle/$name"

@@ -4,7 +4,7 @@
 
 ## Quick start
 
-**Which build?** Both target the **E-M1 Mark II on firmware 3.7**. The Windows installers require 64-bit Windows, and New UI also has an [Apple Silicon build](#new-ui-on-macos-apple-silicon).
+**Which build?** Both target the **E-M1 Mark II on firmware 3.7**. The Windows installers require 64-bit Windows, and New UI can also be [built for Apple Silicon](#new-ui-on-macos-apple-silicon).
 
 | Build | Menu | Download | For |
 |---|---|---|---|

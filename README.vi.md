@@ -4,7 +4,7 @@
 
 ## Cài nhanh
 
-**Chọn bản nào?** Cả hai dành cho **E-M1 Mark II đang ở firmware 3.7**. Hai EXE chạy trên Windows 64 bit. New UI có thêm [bản Apple Silicon](#new-ui-trên-macos-apple-silicon).
+**Chọn bản nào?** Cả hai dành cho **E-M1 Mark II đang ở firmware 3.7**. Hai EXE chạy trên Windows 64 bit. New UI có thể [dựng cho Apple Silicon](#new-ui-trên-macos-apple-silicon).
 
 | Bản | Menu | Tệp tải | Dành cho |
 |---|---|---|---|
