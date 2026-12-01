@@ -551,9 +551,23 @@ def write_build(out: Path, files, release: str, cam: Camera):
         (tmp / 'SHA256SUMS').write_text(''.join(f'{sha(d)}  {r}\n' for r, d in sorted(files.items())))
         (tmp / 'RELEASE').write_text(release + '\n')
         (tmp / 'CAMERA').write_text(cam.id + '\n')
-        if out.exists():
+        old = None
+        if out.exists() and any(out.iterdir()):
+            # A rebuild (a newer package of the same release) replaces only a build this program wrote.
+            if not all((out / name).is_file() for name in ('SHA256SUMS', 'RELEASE', 'CAMERA')):
+                raise Refuse(f'{out} exists and is not a caduceus build directory; move it away and run again.')
+            old = Path(tempfile.mkdtemp(prefix='.caduceus-old-', dir=out.parent))
+            os.replace(out, old / out.name)
+        elif out.exists():
             out.rmdir()
-        os.replace(tmp, out)
+        try:
+            os.replace(tmp, out)
+        except BaseException:
+            if old is not None:
+                os.replace(old / out.name, out)
+            raise
+        if old is not None:
+            shutil.rmtree(old, ignore_errors=True)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise

@@ -96,6 +96,23 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(dst.read_bytes(), b'existing update')
             self.assertEqual(set(Path(tmp).iterdir()), {src, dst})
 
+    def test_rebuild_replaces_an_older_build_but_not_a_foreign_folder(self):
+        cam = get_camera('em1mk2')
+        with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            out = Path(tmp, 'build')
+            caduceus.write_build(out, {'DCOLYMP/E1259999.BIN': b'old'}, 'r1', cam)
+            caduceus.write_build(out, {'DCOLYMP/E1259999.BIN': b'new'}, 'r2', cam)
+            self.assertEqual((out / 'DCOLYMP/E1259999.BIN').read_bytes(), b'new')
+            self.assertEqual((out / 'RELEASE').read_text(), 'r2\n')
+            self.assertEqual(set(Path(tmp).iterdir()), {out})
+            foreign = Path(tmp, 'photos')
+            (foreign / 'a.jpg').parent.mkdir()
+            (foreign / 'a.jpg').write_bytes(b'x')
+            with self.assertRaises(Refuse):
+                caduceus.write_build(foreign, {'DCOLYMP/E1259999.BIN': b'new'}, 'r2', cam)
+            self.assertEqual((foreign / 'a.jpg').read_bytes(), b'x')
+            self.assertEqual(set(Path(tmp).iterdir()), {out, foreign})
+
     def test_verify_rejects_empty_manifest(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)
